@@ -62,7 +62,7 @@
   <input
     id="config-image"
     type="text"
-    class="w-full px-3.5 py-2 text-xs border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-100 dark:bg-[#0c101b] text-slate-400 dark:text-slate-500 cursor-not-allowed font-mono"
+    class="w-full px-3.5 py-2 text-xs border border-slate-200 dark:border-slate-800 rounded-xl bg-black/20 border-white/10 text-slate-400 cursor-not-allowed font-mono"
     value={image}
     readonly
   />
@@ -78,7 +78,7 @@
   <input
     id="config-container-name"
     type="text"
-    class="w-full px-3.5 py-2 text-xs border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-[#0c101b] text-slate-800 dark:text-slate-200 focus:border-violet-500 focus:outline-none transition-colors"
+    class="w-full px-3.5 py-2 text-xs border border-slate-200 dark:border-slate-800 rounded-xl bg-black/30 border-white/10 text-white placeholder-slate-400 focus:border-violet-500 focus:outline-none transition-colors"
     bind:value={containerName}
     oninput={onModified}
     placeholder={t("images.config_placeholder_container")}
@@ -95,7 +95,7 @@
   <input
     id="config-project-name"
     type="text"
-    class="w-full px-3.5 py-2 text-xs border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-[#0c101b] text-slate-800 dark:text-slate-200 focus:border-violet-500 focus:outline-none transition-colors"
+    class="w-full px-3.5 py-2 text-xs border border-slate-200 dark:border-slate-800 rounded-xl bg-black/30 border-white/10 text-white placeholder-slate-400 focus:border-violet-500 focus:outline-none transition-colors"
     bind:value={projectName}
     oninput={onModified}
     placeholder={t("images.config_placeholder_project")}
@@ -127,7 +127,7 @@
   <input
     id="config-network"
     type="text"
-    class="w-full px-3.5 py-2 text-xs border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-[#0c101b] text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:border-violet-500 focus:outline-none transition-colors"
+    class="w-full px-3.5 py-2 text-xs border border-slate-200 dark:border-slate-800 rounded-xl bg-black/30 border-white/10 text-white placeholder-slate-400 placeholder-slate-400 focus:border-violet-500 focus:outline-none transition-colors"
     placeholder={t("images.config_placeholder_network")}
     list="networks-datalist"
     bind:value={network}
@@ -149,7 +149,7 @@
   >
   <select
     id="config-restart"
-    class="w-full px-3.5 py-2 text-xs border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-[#0c101b] text-slate-800 dark:text-slate-200 focus:border-violet-500 focus:outline-none transition-colors"
+    class="w-full px-3.5 py-2 text-xs border border-slate-200 dark:border-slate-800 rounded-xl bg-black/30 border-white/10 text-white placeholder-slate-400 focus:border-violet-500 focus:outline-none transition-colors"
     bind:value={restartPolicy}
   >
     <option value="no">{t("containers.card_restart_no")}</option>
@@ -171,7 +171,7 @@
   >
   <textarea
     id="config-description"
-    class="w-full px-3.5 py-2 text-xs border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-[#0c101b] text-slate-800 dark:text-slate-200 focus:border-violet-500 focus:outline-none transition-colors resize-y min-h-15"
+    class="w-full px-3.5 py-2 text-xs border border-slate-200 dark:border-slate-800 rounded-xl bg-black/30 border-white/10 text-white placeholder-slate-400 focus:border-violet-500 focus:outline-none transition-colors resize-y min-h-15"
     placeholder={t("images.config_placeholder_desc")}
     bind:value={description}
     oninput={onModified}

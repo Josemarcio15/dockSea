@@ -36,7 +36,7 @@
     <div class="flex gap-2 items-center">
       <input
         type="text"
-        class="flex-1 px-3.5 py-2 text-xs border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-[#0c101b] text-slate-800 dark:text-slate-200 focus:border-violet-500 focus:outline-none transition-colors font-mono"
+        class="flex-1 px-3.5 py-2 text-xs border border-slate-200 dark:border-slate-800 rounded-xl bg-black/30 border-white/10 text-white placeholder-slate-400 focus:border-violet-500 focus:outline-none transition-colors font-mono"
         placeholder={t("images.config_placeholder_command")}
         bind:value={commands[i]}
         oninput={onModified}

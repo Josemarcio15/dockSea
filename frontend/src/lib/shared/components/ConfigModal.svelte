@@ -1,4 +1,4 @@
-﻿<script lang="ts">
+<script lang="ts">
   import { t } from "$shared/stores/locale.svelte";
   import { Button } from "$shared/components/buttons";
   import * as VolumeService from "$bindings/volumes/volumeservice.js";
@@ -99,11 +99,12 @@
     class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4"
   >
     <div
-      class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-[90vw] h-[90vh] max-w-none max-h-none flex flex-col text-slate-800 dark:text-slate-100 overflow-hidden"
+      class="border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-[90vw] h-[90vh] max-w-none max-h-none flex flex-col text-slate-800 dark:text-slate-100 overflow-hidden"
+      style="background-color: var(--ds-card-bg, #111827);"
     >
       <!-- Header -->
       <div
-        class="flex justify-between items-center px-6 py-4 border-b border-slate-200 dark:border-slate-850 bg-slate-50 dark:bg-slate-900/50"
+        class="flex justify-between items-center px-6 py-4 border-b border-slate-200 dark:border-slate-800/80 bg-slate-50/50 dark:bg-black/20"
       >
         <h2 class="text-base font-bold text-slate-850 dark:text-slate-100">
           {t("images.config_title")}
@@ -193,16 +194,20 @@
 
       <!-- Footer -->
       <div
-        class="flex justify-end gap-3 px-6 py-4 border-t border-slate-200 dark:border-slate-850 bg-slate-50 dark:bg-slate-900/50"
+        class="flex justify-end gap-3 px-6 py-4 border-t border-slate-200 dark:border-slate-800/80 bg-slate-50/50 dark:bg-black/20"
       >
-        <Button onclick={() => (show = false)}>
-          {t("common.cancel")}
+        <Button
+          themeKey="config_modal.cancel_btn"
+          onclick={() => (show = false)}
+        >
+          {t("config_modal.cancel_btn")}
         </Button>
         <Button
+          themeKey="config_modal.create_container_btn"
           disabled={form.hasEmptyVolume}
           onclick={validateAndSubmit}
         >
-          {t("images.config_create_container")}
+          {t("config_modal.create_container_btn")}
         </Button>
       </div>
     </div>

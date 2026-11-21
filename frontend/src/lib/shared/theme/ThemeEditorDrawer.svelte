@@ -41,6 +41,7 @@
     { id: "servers", name: t("sidebar.devices") },
     { id: "builder", name: t("sidebar.builder") },
     { id: "config", name: t("sidebar.configs") },
+    { id: "config_modal", name: t("config_modal.title") || "Configurar Container" },
     { id: "profiles", name: t("sidebar.profiles") },
     { id: "extras", name: t("extras.title") || "Extras" },
     { id: "common", name: t("theme_editor.section_common") || "Geral / Common" },
@@ -60,11 +61,52 @@
   }
 
   const allRouteButtons = $derived.by(() => {
+    if (activeEditorRoute === "all") {
+      // Coletar botões de todas as seções e modais
+      const allRoutes = new Set([
+        ...Object.keys(defaultTheme.routes || {}),
+        ...Object.keys(themeStore.editingTheme.routes || {}),
+      ]);
+      const result: Array<{
+        route: string;
+        key: string;
+        label: string;
+        alias: string;
+        bg: string;
+        hover: string;
+        text: string;
+        textHover: string;
+        size: string;
+      }> = [];
+
+      for (const route of allRoutes) {
+        const routeObj =
+          themeStore.editingTheme.routes?.[route] ||
+          defaultTheme.routes?.[route] ||
+          {};
+        for (const [key, style] of Object.entries(routeObj)) {
+          result.push({
+            route,
+            key,
+            label: `${route}.${key}`,
+            alias: getButtonAlias(route, key),
+            bg: style.bg || (style as any).color || "#2563eb",
+            hover: style.hover || style.bg || "#1d4ed8",
+            text: style.text || "#ffffff",
+            textHover: style.textHover || style.text || "#ffffff",
+            size: style.size || "sm",
+          });
+        }
+      }
+      return result;
+    }
+
     const routeObj =
       themeStore.editingTheme.routes?.[activeEditorRoute] ||
       defaultTheme.routes?.[activeEditorRoute] ||
       {};
     return Object.entries(routeObj).map(([key, style]) => ({
+      route: activeEditorRoute,
       key,
       label: key,
       alias: getButtonAlias(activeEditorRoute, key),
@@ -89,8 +131,8 @@
   let editingAliasKey = $state<string | null>(null);
   let editingAliasValue = $state("");
 
-  function startEditAlias(btn: { key: string; alias: string }) {
-    editingAliasKey = btn.key;
+  function startEditAlias(btn: { route: string; key: string; alias: string }) {
+    editingAliasKey = `${btn.route}:${btn.key}`;
     editingAliasValue = btn.alias;
   }
 
@@ -296,7 +338,7 @@
   <div
     id="theme-editor-floating-window"
     style={posX !== null && posY !== null ? `left: ${posX}px; top: ${posY}px; right: auto; bottom: auto;` : ""}
-    class="fixed {posX === null || posY === null ? 'bottom-5 right-5' : ''} z-50 w-[420px] max-w-[95vw] {isMinimized ? 'h-auto' : 'h-[60vh] min-h-[460px] max-h-[85vh]'} bg-slate-900/95 border border-slate-700/80 backdrop-blur-xl rounded-2xl shadow-2xl flex flex-col overflow-hidden text-slate-200 font-sans transition-shadow {isDragging ? 'select-none ring-2 ring-violet-500/50 shadow-violet-500/20' : ''}"
+    class="fixed {posX === null || posY === null ? 'bottom-5 right-5' : ''} z-[9999] w-[420px] max-w-[95vw] {isMinimized ? 'h-auto' : 'h-[60vh] min-h-[460px] max-h-[85vh]'} bg-slate-900/95 border border-slate-700/80 backdrop-blur-xl rounded-2xl shadow-2xl flex flex-col overflow-hidden text-slate-200 font-sans transition-shadow {isDragging ? 'select-none ring-2 ring-violet-500/50 shadow-violet-500/20' : ''}"
   >
     <!-- Header com suporte para arrastar -->
     <div
@@ -606,7 +648,7 @@
                       <!-- Size Selector -->
                       <select
                         value={btn.size}
-                        onchange={(e) => handleSizeChange(activeEditorRoute, btn.key, e.currentTarget.value)}
+                        onchange={(e) => handleSizeChange(btn.route, btn.key, e.currentTarget.value)}
                         class="bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-0.5 text-[10px] text-slate-300 focus:outline-none shrink-0 cursor-pointer"
                       >
                         <option value="xs">{t("theme_editor.size_xs")}</option>
@@ -621,11 +663,11 @@
 
                     <!-- Bottom: Alias / Tradução & Botão de Edição -->
                     <div class="flex items-center justify-between gap-2 min-h-[24px]">
-                      {#if editingAliasKey === btn.key}
+                      {#if editingAliasKey === `${btn.route}:${btn.key}`}
                         <form
                           onsubmit={(e) => {
                             e.preventDefault();
-                            saveAlias(activeEditorRoute, btn.key);
+                            saveAlias(btn.route, btn.key);
                           }}
                           class="flex items-center gap-1 flex-1 min-w-0"
                         >
@@ -670,7 +712,7 @@
                         <input
                           type="color"
                           value={btn.bg}
-                          oninput={(e) => handleBgChange(activeEditorRoute, btn.key, e.currentTarget.value)}
+                          oninput={(e) => handleBgChange(btn.route, btn.key, e.currentTarget.value)}
                           class="w-5 h-5 rounded cursor-pointer bg-transparent border-0"
                         />
                       </label>
@@ -681,7 +723,7 @@
                         <input
                           type="color"
                           value={btn.hover}
-                          oninput={(e) => handleHoverChange(activeEditorRoute, btn.key, e.currentTarget.value)}
+                          oninput={(e) => handleHoverChange(btn.route, btn.key, e.currentTarget.value)}
                           class="w-5 h-5 rounded cursor-pointer bg-transparent border-0"
                         />
                       </label>
@@ -692,7 +734,7 @@
                         <input
                           type="color"
                           value={btn.text}
-                          oninput={(e) => handleTextChange(activeEditorRoute, btn.key, e.currentTarget.value)}
+                          oninput={(e) => handleTextChange(btn.route, btn.key, e.currentTarget.value)}
                           class="w-5 h-5 rounded cursor-pointer bg-transparent border-0"
                         />
                       </label>
@@ -703,7 +745,7 @@
                         <input
                           type="color"
                           value={btn.textHover}
-                          oninput={(e) => handleTextHoverChange(activeEditorRoute, btn.key, e.currentTarget.value)}
+                          oninput={(e) => handleTextHoverChange(btn.route, btn.key, e.currentTarget.value)}
                           class="w-5 h-5 rounded cursor-pointer bg-transparent border-0"
                         />
                       </label>

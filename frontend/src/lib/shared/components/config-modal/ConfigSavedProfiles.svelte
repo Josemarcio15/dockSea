@@ -32,7 +32,7 @@
     >
       {#each savedConfigs as cfg (cfg.id)}
         <div
-          class="flex items-center gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-150 dark:border-slate-800 shadow-sm text-xs"
+          class="flex items-center gap-2 p-3 rounded-xl bg-black/25 border border-white/10 shadow-sm text-xs"
         >
           <div
             class="flex-1 text-slate-600 dark:text-slate-350 flex flex-col min-w-0 gap-0.5"

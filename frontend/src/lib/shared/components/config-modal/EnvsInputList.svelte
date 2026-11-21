@@ -36,7 +36,7 @@
     <div class="flex gap-2 items-center">
       <input
         type="text"
-        class="flex-1 px-3.5 py-2 text-xs border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-[#0c101b] text-slate-800 dark:text-slate-200 focus:border-violet-500 focus:outline-none transition-colors"
+        class="flex-1 px-3.5 py-2 text-xs border border-slate-200 dark:border-slate-800 rounded-xl bg-black/30 border-white/10 text-white placeholder-slate-400 focus:border-violet-500 focus:outline-none transition-colors"
         placeholder={t("images.config_placeholder_env_name")}
         bind:value={env.name}
         oninput={onModified}
@@ -44,7 +44,7 @@
       <span class="text-slate-400">=</span>
       <input
         type="text"
-        class="flex-1 px-3.5 py-2 text-xs border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-[#0c101b] text-slate-800 dark:text-slate-200 focus:border-violet-500 focus:outline-none transition-colors"
+        class="flex-1 px-3.5 py-2 text-xs border border-slate-200 dark:border-slate-800 rounded-xl bg-black/30 border-white/10 text-white placeholder-slate-400 focus:border-violet-500 focus:outline-none transition-colors"
         placeholder={t("images.config_placeholder_env_value")}
         bind:value={env.value}
         oninput={onModified}

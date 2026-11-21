@@ -20,7 +20,7 @@
 </script>
 
 <div
-  class="flex flex-col gap-1.5 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/20"
+  class="flex flex-col gap-1.5 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-black/20 border-white/10"
 >
   <label
     for="config-profile-name"
@@ -31,7 +31,7 @@
     <input
       id="config-profile-name"
       type="text"
-      class="flex-1 px-3.5 py-2 text-xs border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-[#0c101b] text-slate-800 dark:text-slate-200 focus:border-violet-500 focus:outline-none transition-colors"
+      class="flex-1 px-3.5 py-2 text-xs border border-slate-200 dark:border-slate-800 rounded-xl bg-black/30 border-white/10 text-white placeholder-slate-400 focus:border-violet-500 focus:outline-none transition-colors"
       placeholder={t("images.config_placeholder_profile")}
       bind:value={profileName}
     />

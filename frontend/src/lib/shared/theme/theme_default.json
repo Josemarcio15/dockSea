@@ -15,85 +15,558 @@
   },
   "routes": {
     "stacks": {
-      "deploy_btn": { "bg": "#10b981", "hover": "#059669", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "stop_btn": { "bg": "#f59e0b", "hover": "#d97706", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "logs_btn": { "bg": "#2563eb", "hover": "#1d4ed8", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "edit_btn": { "bg": "#9333ea", "hover": "#7e22ce", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "remove_remote_btn": { "bg": "#ea580c", "hover": "#c2410c", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "delete_local_btn": { "bg": "#dc2626", "hover": "#b91c1c", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "new_stack_btn": { "bg": "#2563eb", "hover": "#1d4ed8", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "browse_folder_btn": { "bg": "#8b5cf6", "hover": "#7c3aed", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" }
+      "deploy_btn": {
+        "bg": "#10b981",
+        "hover": "#059669",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "stop_btn": {
+        "bg": "#f59e0b",
+        "hover": "#d97706",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "logs_btn": {
+        "bg": "#2563eb",
+        "hover": "#1d4ed8",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "edit_btn": {
+        "bg": "#9333ea",
+        "hover": "#7e22ce",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "remove_remote_btn": {
+        "bg": "#ea580c",
+        "hover": "#c2410c",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "delete_local_btn": {
+        "bg": "#dc2626",
+        "hover": "#b91c1c",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "new_stack_btn": {
+        "bg": "#2563eb",
+        "hover": "#1d4ed8",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "browse_folder_btn": {
+        "bg": "#8b5cf6",
+        "hover": "#7c3aed",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      }
     },
     "containers": {
-      "start_btn": { "bg": "#10b981", "hover": "#059669", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "stop_btn": { "bg": "#f59e0b", "hover": "#d97706", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "restart_btn": { "bg": "#2563eb", "hover": "#1d4ed8", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "delete_btn": { "bg": "#dc2626", "hover": "#b91c1c", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "select_all_btn": { "bg": "#10b981", "hover": "#059669", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "refresh_btn": { "bg": "#db2777", "hover": "#be185d", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "view_labels_btn": { "bg": "#db2777", "hover": "#be185d", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "view_env_btn": { "bg": "#0891b2", "hover": "#0e7490", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "view_logs_btn": { "bg": "#9333ea", "hover": "#7e22ce", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" }
+      "start_btn": {
+        "bg": "#10b981",
+        "hover": "#059669",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "stop_btn": {
+        "bg": "#f59e0b",
+        "hover": "#d97706",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "restart_btn": {
+        "bg": "#2563eb",
+        "hover": "#1d4ed8",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "delete_btn": {
+        "bg": "#dc2626",
+        "hover": "#b91c1c",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "select_all_btn": {
+        "bg": "#10b981",
+        "hover": "#059669",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "refresh_btn": {
+        "bg": "#db2777",
+        "hover": "#be185d",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "view_labels_btn": {
+        "bg": "#db2777",
+        "hover": "#be185d",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "view_env_btn": {
+        "bg": "#0891b2",
+        "hover": "#0e7490",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "view_logs_btn": {
+        "bg": "#9333ea",
+        "hover": "#7e22ce",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      }
     },
     "images": {
-      "select_all_btn": { "bg": "#10b981", "hover": "#059669", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "create_container_btn": { "bg": "#2563eb", "hover": "#1d4ed8", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "pull_btn": { "bg": "#2563eb", "hover": "#1d4ed8", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "prune_btn": { "bg": "#f59e0b", "hover": "#d97706", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "delete_btn": { "bg": "#dc2626", "hover": "#b91c1c", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" }
+      "select_all_btn": {
+        "bg": "#10b981",
+        "hover": "#059669",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "create_container_btn": {
+        "bg": "#2563eb",
+        "hover": "#1d4ed8",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "pull_btn": {
+        "bg": "#2563eb",
+        "hover": "#1d4ed8",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "prune_btn": {
+        "bg": "#f59e0b",
+        "hover": "#d97706",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "delete_btn": {
+        "bg": "#dc2626",
+        "hover": "#b91c1c",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      }
     },
     "volumes": {
-      "select_all_btn": { "bg": "#10b981", "hover": "#059669", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "refresh_btn": { "bg": "#db2777", "hover": "#be185d", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "new_volume_btn": { "bg": "#10b981", "hover": "#059669", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "prune_btn": { "bg": "#f59e0b", "hover": "#d97706", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "delete_btn": { "bg": "#dc2626", "hover": "#b91c1c", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" }
+      "select_all_btn": {
+        "bg": "#10b981",
+        "hover": "#059669",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "refresh_btn": {
+        "bg": "#db2777",
+        "hover": "#be185d",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "new_volume_btn": {
+        "bg": "#10b981",
+        "hover": "#059669",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "prune_btn": {
+        "bg": "#f59e0b",
+        "hover": "#d97706",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "delete_btn": {
+        "bg": "#dc2626",
+        "hover": "#b91c1c",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      }
     },
     "networks": {
-      "select_all_btn": { "bg": "#10b981", "hover": "#059669", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "refresh_btn": { "bg": "#db2777", "hover": "#be185d", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "new_network_btn": { "bg": "#10b981", "hover": "#059669", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "prune_btn": { "bg": "#f59e0b", "hover": "#d97706", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "delete_btn": { "bg": "#dc2626", "hover": "#b91c1c", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" }
+      "select_all_btn": {
+        "bg": "#10b981",
+        "hover": "#059669",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "refresh_btn": {
+        "bg": "#db2777",
+        "hover": "#be185d",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "new_network_btn": {
+        "bg": "#10b981",
+        "hover": "#059669",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "prune_btn": {
+        "bg": "#f59e0b",
+        "hover": "#d97706",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "delete_btn": {
+        "bg": "#dc2626",
+        "hover": "#b91c1c",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      }
     },
     "servers": {
-      "manage_vps_btn": { "bg": "#9333ea", "hover": "#7e22ce", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "add_first_btn": { "bg": "#9333ea", "hover": "#7e22ce", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "connect_btn": { "bg": "#9333ea", "hover": "#7e22ce", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "view_containers_btn": { "bg": "#2563eb", "hover": "#1d4ed8", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" }
+      "manage_vps_btn": {
+        "bg": "#9333ea",
+        "hover": "#7e22ce",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "add_first_btn": {
+        "bg": "#9333ea",
+        "hover": "#7e22ce",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "connect_btn": {
+        "bg": "#9333ea",
+        "hover": "#7e22ce",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "view_containers_btn": {
+        "bg": "#2563eb",
+        "hover": "#1d4ed8",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      }
     },
     "builder": {
-      "build_btn": { "bg": "#10b981", "hover": "#059669", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "browse_folder_btn": { "bg": "#f59e0b", "hover": "#d97706", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" }
+      "build_btn": {
+        "bg": "#10b981",
+        "hover": "#059669",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "browse_folder_btn": {
+        "bg": "#f59e0b",
+        "hover": "#d97706",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      }
     },
     "profiles": {
-      "new_profile_btn": { "bg": "#2563eb", "hover": "#1d4ed8", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "select_btn": { "bg": "#3b82f6", "hover": "#2563eb", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "edit_btn": { "bg": "#0d9488", "hover": "#0f766e", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "save_btn": { "bg": "#10b981", "hover": "#059669", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "delete_btn": { "bg": "#dc2626", "hover": "#b91c1c", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" }
+      "new_profile_btn": {
+        "bg": "#2563eb",
+        "hover": "#1d4ed8",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "select_btn": {
+        "bg": "#3b82f6",
+        "hover": "#2563eb",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "edit_btn": {
+        "bg": "#0d9488",
+        "hover": "#0f766e",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "save_btn": {
+        "bg": "#10b981",
+        "hover": "#059669",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "delete_btn": {
+        "bg": "#dc2626",
+        "hover": "#b91c1c",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      }
     },
     "config": {
-      "add_server_btn": { "bg": "#9333ea", "hover": "#7e22ce", "text": "#ffffff", "textHover": "#ffffff", "size": "md" },
-      "activate_btn": { "bg": "#9333ea", "hover": "#7e22ce", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "test_conn_btn": { "bg": "#2563eb", "hover": "#1d4ed8", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "edit_btn": { "bg": "#4f46e5", "hover": "#4338ca", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "delete_btn": { "bg": "#dc2626", "hover": "#b91c1c", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "backup_btn": { "bg": "#8b5cf6", "hover": "#7c3aed", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "restore_btn": { "bg": "#3b82f6", "hover": "#2563eb", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "reset_btn": { "bg": "#e11d48", "hover": "#be123c", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" }
+      "add_server_btn": {
+        "bg": "#9333ea",
+        "hover": "#7e22ce",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "md"
+      },
+      "activate_btn": {
+        "bg": "#9333ea",
+        "hover": "#7e22ce",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "test_conn_btn": {
+        "bg": "#2563eb",
+        "hover": "#1d4ed8",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "edit_btn": {
+        "bg": "#4f46e5",
+        "hover": "#4338ca",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "delete_btn": {
+        "bg": "#dc2626",
+        "hover": "#b91c1c",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "backup_btn": {
+        "bg": "#8b5cf6",
+        "hover": "#7c3aed",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "restore_btn": {
+        "bg": "#3b82f6",
+        "hover": "#2563eb",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "reset_btn": {
+        "bg": "#e11d48",
+        "hover": "#be123c",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      }
     },
     "extras": {
-      "refresh_btn": { "bg": "#2563eb", "hover": "#1d4ed8", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "test_nginx_btn": { "bg": "#3b82f6", "hover": "#2563eb", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "restart_nginx_btn": { "bg": "#f59e0b", "hover": "#d97706", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "view_logs_btn": { "bg": "#9333ea", "hover": "#7e22ce", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "delete_file_btn": { "bg": "#dc2626", "hover": "#b91c1c", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "new_site_btn": { "bg": "#10b981", "hover": "#059669", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "enable_site_btn": { "bg": "#8b5cf6", "hover": "#7c3aed", "text": "#ffffff", "textHover": "#ffffff", "size": "md" },
-      "save_site_btn": { "bg": "#10b981", "hover": "#059669", "text": "#ffffff", "textHover": "#ffffff", "size": "md" },
-      "back_btn": { "bg": "#64748b", "hover": "#475569", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" },
-      "delete_selected_btn": { "bg": "#dc2626", "hover": "#b91c1c", "text": "#ffffff", "textHover": "#ffffff", "size": "sm" }
+      "refresh_btn": {
+        "bg": "#2563eb",
+        "hover": "#1d4ed8",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "test_nginx_btn": {
+        "bg": "#3b82f6",
+        "hover": "#2563eb",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "restart_nginx_btn": {
+        "bg": "#f59e0b",
+        "hover": "#d97706",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "view_logs_btn": {
+        "bg": "#9333ea",
+        "hover": "#7e22ce",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "delete_file_btn": {
+        "bg": "#dc2626",
+        "hover": "#b91c1c",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "new_site_btn": {
+        "bg": "#10b981",
+        "hover": "#059669",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "enable_site_btn": {
+        "bg": "#8b5cf6",
+        "hover": "#7c3aed",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "md"
+      },
+      "save_site_btn": {
+        "bg": "#10b981",
+        "hover": "#059669",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "md"
+      },
+      "back_btn": {
+        "bg": "#64748b",
+        "hover": "#475569",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "delete_selected_btn": {
+        "bg": "#dc2626",
+        "hover": "#b91c1c",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      }
+    },
+    "config_modal": {
+      "create_container_btn": {
+        "bg": "#2563eb",
+        "hover": "#1d4ed8",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "md"
+      },
+      "cancel_btn": {
+        "bg": "#475569",
+        "hover": "#334155",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "md"
+      },
+      "new_profile_btn": {
+        "bg": "#0284c7",
+        "hover": "#0369a1",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "xs"
+      },
+      "load_profile_btn": {
+        "bg": "#10b981",
+        "hover": "#059669",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "xs"
+      },
+      "delete_profile_btn": {
+        "bg": "#dc2626",
+        "hover": "#b91c1c",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "xs"
+      },
+      "save_profile_btn": {
+        "bg": "#10b981",
+        "hover": "#059669",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "xs"
+      },
+      "add_port_btn": {
+        "bg": "#0284c7",
+        "hover": "#0369a1",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "xs"
+      },
+      "add_env_btn": {
+        "bg": "#0284c7",
+        "hover": "#0369a1",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "xs"
+      },
+      "add_volume_btn": {
+        "bg": "#0284c7",
+        "hover": "#0369a1",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "xs"
+      },
+      "add_command_btn": {
+        "bg": "#0284c7",
+        "hover": "#0369a1",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "xs"
+      },
+      "remove_item_btn": {
+        "bg": "#dc2626",
+        "hover": "#b91c1c",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "xs"
+      },
+      "json_example_btn": {
+        "bg": "#64748b",
+        "hover": "#475569",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "xs"
+      },
+      "json_copy_btn": {
+        "bg": "#64748b",
+        "hover": "#475569",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "xs"
+      },
+      "confirm_yes_btn": {
+        "bg": "#2563eb",
+        "hover": "#1d4ed8",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      },
+      "confirm_no_btn": {
+        "bg": "#475569",
+        "hover": "#334155",
+        "text": "#ffffff",
+        "textHover": "#ffffff",
+        "size": "sm"
+      }
     }
   },
   "texts": {}
