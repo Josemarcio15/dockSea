@@ -86,14 +86,14 @@
 </script>
 
 <div
-  class="relative rounded-[22px] ds-card border border-white/10 dark:border-white/5 backdrop-blur-xl shadow-[0_12px_32px_rgba(0,0,0,0.45)] hover:border-violet-500/40 hover:shadow-[0_16px_36px_rgba(99,102,241,0.15)] transition-all duration-300 flex flex-col p-4 gap-3.5 group text-slate-100 overflow-hidden"
+  class="relative rounded-[22px] ds-card border border-[var(--ds-card-border)] backdrop-blur-xl shadow-[0_12px_32px_rgba(0,0,0,0.45)] hover:border-violet-500/40 hover:shadow-[0_16px_36px_rgba(99,102,241,0.15)] transition-all duration-300 flex flex-col p-4 gap-3.5 group text-slate-100 overflow-hidden"
 >
   <!-- Glow highlight top -->
   <div class="absolute -top-12 -left-12 w-32 h-32 bg-violet-600/15 rounded-full blur-2xl pointer-events-none"></div>
 
   <!-- Header Section (Glassmorphism Pill) -->
   <div
-    class="relative flex items-center justify-between p-3.5 rounded-2xl bg-white/[0.04] dark:bg-white/[0.03] border border-white/[0.08] backdrop-blur-md shadow-inner"
+    class="relative flex items-center justify-between p-3.5 rounded-2xl bg-[var(--ds-surface-bg)] border border-[var(--ds-surface-border)] backdrop-blur-md shadow-inner"
   >
     <div class="flex items-center gap-3.5 min-w-0 flex-1">
       <!-- Checkbox opcional estilizado -->
@@ -179,7 +179,7 @@
       <div class="grid grid-cols-2 gap-3">
         <!-- Escopo Card -->
         <div
-          class="flex items-center gap-3 p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.06] shadow-sm"
+          class="flex items-center gap-3 p-3.5 rounded-2xl bg-[var(--ds-surface-bg)]/40 border border-[var(--ds-surface-border)] shadow-sm"
         >
           <div
             class="w-10 h-10 rounded-xl bg-violet-500/15 border border-violet-500/30 flex items-center justify-center text-violet-300 shrink-0"
@@ -196,7 +196,7 @@
 
         <!-- Tamanho Card -->
         <div
-          class="flex items-center gap-3 p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.06] shadow-sm"
+          class="flex items-center gap-3 p-3.5 rounded-2xl bg-[var(--ds-surface-bg)]/40 border border-[var(--ds-surface-border)] shadow-sm"
         >
           <div
             class="w-10 h-10 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-300 shrink-0"
@@ -220,7 +220,7 @@
 
       <!-- Criado Em -->
       <div
-        class="flex items-center justify-between p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.06] shadow-sm"
+        class="flex items-center justify-between p-3.5 rounded-2xl bg-[var(--ds-surface-bg)]/40 border border-[var(--ds-surface-border)] shadow-sm"
       >
         <div class="flex items-center gap-3">
           <div
@@ -237,7 +237,7 @@
 
       <!-- Ponto de Montagem -->
       <div
-        class="flex flex-col gap-2 p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.06] shadow-sm"
+        class="flex flex-col gap-2 p-3.5 rounded-2xl bg-[var(--ds-surface-bg)]/40 border border-[var(--ds-surface-border)] shadow-sm"
       >
         <div class="flex items-center gap-3">
           <div
@@ -275,7 +275,7 @@
       <!-- Containers Vinculados (se houver) -->
       {#if containers.length > 0}
         <div
-          class="flex flex-col gap-2 p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.06] shadow-sm"
+          class="flex flex-col gap-2 p-3.5 rounded-2xl bg-[var(--ds-surface-bg)]/40 border border-[var(--ds-surface-border)] shadow-sm"
         >
           <span class="text-[10px] font-bold text-violet-300 uppercase tracking-wider">
             {t("volumes.connected_containers")}
@@ -295,7 +295,7 @@
       <!-- Labels (se houver) -->
       {#if labels.length > 0}
         <div
-          class="flex flex-col gap-2 p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.06] shadow-sm"
+          class="flex flex-col gap-2 p-3.5 rounded-2xl bg-[var(--ds-surface-bg)]/40 border border-[var(--ds-surface-border)] shadow-sm"
         >
           <span class="text-[10px] font-bold text-pink-300 uppercase tracking-wider">
             {t("volumes.label_labels")}

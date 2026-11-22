@@ -26,7 +26,7 @@ func (s *ThemeService) GetThemesDir() string {
 // IsPredefinedTheme verifica se o nome do tema é um tema protegido do sistema
 func (s *ThemeService) IsPredefinedTheme(name string) bool {
 	clean := strings.ToLower(strings.TrimSuffix(strings.TrimSpace(name), ".json"))
-	return clean == "default" || clean == "docksea_dark_classic" || clean == "docksea_default"
+	return clean == "default" || clean == "docksea_dark_classic" || clean == "docksea_default" || clean == "light" || clean == "docksea_light_classic"
 }
 
 // ListThemes lista todos os temas .json disponíveis na pasta ~/Documents/DockSea/themes/

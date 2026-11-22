@@ -174,14 +174,14 @@
 </script>
 
 <div
-  class="relative rounded-[22px] ds-card border border-white/10 dark:border-white/5 backdrop-blur-xl shadow-[0_12px_32px_rgba(0,0,0,0.45)] hover:border-violet-500/40 hover:shadow-[0_16px_36px_rgba(99,102,241,0.15)] transition-all duration-300 flex flex-col p-4 gap-3.5 group text-slate-100 overflow-hidden w-full"
+  class="relative rounded-[22px] ds-card border border-[var(--ds-card-border)] backdrop-blur-xl shadow-[0_12px_32px_rgba(0,0,0,0.45)] hover:border-violet-500/40 hover:shadow-[0_16px_36px_rgba(99,102,241,0.15)] transition-all duration-300 flex flex-col p-4 gap-3.5 group text-slate-100 overflow-hidden w-full"
 >
   <!-- Glow highlight top -->
   <div class="absolute -top-12 -left-12 w-32 h-32 bg-violet-600/15 rounded-full blur-2xl pointer-events-none"></div>
 
   <!-- Header Section (Glassmorphism Pill) -->
   <div
-    class="relative flex items-center justify-between p-3.5 rounded-2xl bg-white/[0.04] dark:bg-white/[0.03] border border-white/[0.08] backdrop-blur-md shadow-inner"
+    class="relative flex items-center justify-between p-3.5 rounded-2xl bg-[var(--ds-surface-bg)] border border-[var(--ds-surface-border)] backdrop-blur-md shadow-inner"
   >
     <div class="flex items-center gap-3.5 min-w-0 flex-1">
       <!-- Checkbox -->
@@ -269,7 +269,7 @@
       <div class="grid grid-cols-2 gap-3">
         <!-- ID Card -->
         <div
-          class="flex items-center gap-3 p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.06] shadow-sm"
+          class="flex items-center gap-3 p-3.5 rounded-2xl bg-[var(--ds-surface-bg)]/40 border border-[var(--ds-surface-border)] shadow-sm"
         >
           <div
             class="w-10 h-10 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-300 shrink-0 font-bold text-xs"
@@ -284,7 +284,7 @@
 
         <!-- Criado Em Card -->
         <div
-          class="flex items-center gap-3 p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.06] shadow-sm"
+          class="flex items-center gap-3 p-3.5 rounded-2xl bg-[var(--ds-surface-bg)]/40 border border-[var(--ds-surface-border)] shadow-sm"
         >
           <div
             class="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-300 shrink-0"
@@ -304,7 +304,7 @@
       {#if myStats}
         <div class="grid grid-cols-2 gap-3">
           <div
-            class="flex items-center gap-3 p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.06] shadow-sm"
+            class="flex items-center gap-3 p-3.5 rounded-2xl bg-[var(--ds-surface-bg)]/40 border border-[var(--ds-surface-border)] shadow-sm"
           >
             <div
               class="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-300 shrink-0 font-bold text-xs"
@@ -318,7 +318,7 @@
           </div>
 
           <div
-            class="flex items-center gap-3 p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.06] shadow-sm"
+            class="flex items-center gap-3 p-3.5 rounded-2xl bg-[var(--ds-surface-bg)]/40 border border-[var(--ds-surface-border)] shadow-sm"
           >
             <div
               class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-300 shrink-0 font-bold text-xs"
@@ -335,7 +335,7 @@
 
       <!-- Política de Reinício -->
       <div
-        class="flex items-center justify-between p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.06] shadow-sm"
+        class="flex items-center justify-between p-3.5 rounded-2xl bg-[var(--ds-surface-bg)]/40 border border-[var(--ds-surface-border)] shadow-sm"
       >
         <div class="flex items-center gap-3">
           <div
@@ -353,7 +353,7 @@
       <!-- Redes Conectadas -->
       {#if networkItems.length > 0}
         <div
-          class="flex flex-col gap-2 p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.06] shadow-sm"
+          class="flex flex-col gap-2 p-3.5 rounded-2xl bg-[var(--ds-surface-bg)]/40 border border-[var(--ds-surface-border)] shadow-sm"
         >
           <div class="flex items-center gap-3">
             <div
@@ -378,7 +378,7 @@
       <!-- Portas Mapeadas -->
       {#if portItems.length > 0}
         <div
-          class="flex flex-col gap-2 p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.06] shadow-sm"
+          class="flex flex-col gap-2 p-3.5 rounded-2xl bg-[var(--ds-surface-bg)]/40 border border-[var(--ds-surface-border)] shadow-sm"
         >
           <div class="flex items-center gap-3">
             <div

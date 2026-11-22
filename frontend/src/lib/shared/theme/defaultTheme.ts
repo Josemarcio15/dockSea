@@ -26,6 +26,10 @@ export interface DockSeaTheme {
     cardBg: string;
     cardBorder: string;
     cardShadow: string;
+    surfaceBg?: string;
+    surfaceBorder?: string;
+    inputBg?: string;
+    inputBorder?: string;
     textPrimary: string;
     textMuted: string;
   };

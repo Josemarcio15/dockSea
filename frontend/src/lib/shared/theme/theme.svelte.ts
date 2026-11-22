@@ -1,9 +1,12 @@
 import { defaultTheme, type DockSeaTheme, type ButtonRouteStyle, type TextStyle } from "./defaultTheme";
+import defaultThemeLightJson from "./theme_light.json";
 import * as ThemeWails from "$bindings/theme/themeservice.js";
+
+export const lightTheme: DockSeaTheme = defaultThemeLightJson as DockSeaTheme;
 
 export function isPredefinedThemeName(name: string): boolean {
   const clean = name.toLowerCase().replace(/\.json$/, "").trim();
-  return clean === "default" || clean === "docksea_dark_classic" || clean === "docksea_default";
+  return clean === "default" || clean === "docksea_dark_classic" || clean === "docksea_default" || clean === "light" || clean === "docksea_light_classic";
 }
 
 function applyThemeToDom(theme: DockSeaTheme) {
@@ -21,6 +24,10 @@ function applyThemeToDom(theme: DockSeaTheme) {
     root.style.setProperty("--ds-card-bg", theme.global.cardBg);
     root.style.setProperty("--ds-card-border", theme.global.cardBorder);
     root.style.setProperty("--ds-card-shadow", theme.global.cardShadow);
+    root.style.setProperty("--ds-surface-bg", theme.global.surfaceBg || theme.global.cardBg);
+    root.style.setProperty("--ds-surface-border", theme.global.surfaceBorder || theme.global.cardBorder);
+    root.style.setProperty("--ds-input-bg", theme.global.inputBg || "rgba(15, 23, 42, 0.6)");
+    root.style.setProperty("--ds-input-border", theme.global.inputBorder || theme.global.cardBorder);
     root.style.setProperty("--ds-text-primary", theme.global.textPrimary);
     root.style.setProperty("--ds-text-muted", theme.global.textMuted);
   }
@@ -169,9 +176,16 @@ class ThemeStore {
 
   // Aplicar tema diretamente (para usar no app sem necessariamente editar)
   async applyTheme(name: string): Promise<boolean> {
-    if (isPredefinedThemeName(name)) {
+    const clean = name.toLowerCase().replace(/\.json$/, "").trim();
+    if (clean === "default" || clean === "docksea_dark_classic" || clean === "docksea_default") {
       this.currentTheme = this.normalizeTheme(defaultTheme);
       this.activeThemeName = "default";
+      applyThemeToDom(this.currentTheme);
+      return true;
+    }
+    if (clean === "light" || clean === "docksea_light_classic") {
+      this.currentTheme = this.normalizeTheme(lightTheme);
+      this.activeThemeName = "light";
       applyThemeToDom(this.currentTheme);
       return true;
     }
@@ -194,9 +208,14 @@ class ThemeStore {
 
   // Escolher um tema no editor
   async selectThemeForEdit(name: string) {
-    if (isPredefinedThemeName(name)) {
-      // Tema predefinido: obriga a criar uma cópia
+    const clean = name.toLowerCase().replace(/\.json$/, "").trim();
+    if (clean === "default" || clean === "docksea_dark_classic" || clean === "docksea_default") {
       this.editingTheme = JSON.parse(JSON.stringify(defaultTheme));
+      this.editingThemeName = "";
+      this.isEditingPredefined = true;
+      this.editorStep = "copy";
+    } else if (clean === "light" || clean === "docksea_light_classic") {
+      this.editingTheme = JSON.parse(JSON.stringify(lightTheme));
       this.editingThemeName = "";
       this.isEditingPredefined = true;
       this.editorStep = "copy";

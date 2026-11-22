@@ -46,13 +46,15 @@
     class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4"
   >
     <div
-      class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 rounded-2xl {maxWidthClass} flex flex-col p-6 shadow-2xl animate-scaleIn text-slate-800 dark:text-slate-200"
+      style="background-color: var(--ds-surface-bg, #0b0f19); border-color: var(--ds-surface-border, rgba(255, 255, 255, 0.08)); color: var(--ds-text-primary, #f8fafc);"
+      class="border rounded-2xl {maxWidthClass} flex flex-col p-6 shadow-2xl animate-scaleIn"
     >
       <!-- Header -->
       <div
-        class="flex justify-between items-center pb-4 border-b border-slate-200 dark:border-slate-800 shrink-0"
+        style="border-color: var(--ds-surface-border, rgba(255, 255, 255, 0.08));"
+        class="flex justify-between items-center pb-4 border-b shrink-0"
       >
-        <h2 class="text-lg font-bold text-slate-900 dark:text-white">
+        <h2 style="color: var(--ds-text-primary, #f8fafc);" class="text-lg font-bold">
           {title}
         </h2>
         <button
@@ -73,7 +75,8 @@
 
       <!-- Footer -->
       <div
-        class="flex gap-3 justify-end pt-4 border-t border-slate-200 dark:border-slate-800 shrink-0"
+        style="border-color: var(--ds-surface-border, rgba(255, 255, 255, 0.08));"
+        class="flex gap-3 justify-end pt-4 border-t shrink-0"
       >
         <!-- Cancel/Close Button -->
         <Button onclick={() => (show = false)}>

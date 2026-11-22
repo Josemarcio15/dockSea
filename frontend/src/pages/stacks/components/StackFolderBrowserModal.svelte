@@ -30,10 +30,11 @@
     class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4"
   >
     <div
-      class="bg-white dark:bg-[#0b0f19] border border-slate-200 dark:border-slate-800 rounded-2xl w-160 max-w-full max-h-[85vh] flex flex-col p-6 shadow-2xl animate-scaleIn text-slate-800 dark:text-slate-200 gap-4"
+      style="background-color: var(--ds-surface-bg, #0b0f19); border-color: var(--ds-surface-border, rgba(255, 255, 255, 0.08)); color: var(--ds-text-primary, #f8fafc);"
+      class="border rounded-2xl w-160 max-w-full max-h-[85vh] flex flex-col p-6 shadow-2xl animate-scaleIn gap-4"
     >
-      <div class="flex justify-between items-center pb-3 border-b border-slate-200 dark:border-slate-800">
-        <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+      <div style="border-color: var(--ds-surface-border, rgba(255, 255, 255, 0.08));" class="flex justify-between items-center pb-3 border-b">
+        <h3 style="color: var(--ds-text-primary, #f8fafc);" class="text-base font-bold flex items-center gap-2">
           {t("stacks.browse_folder_modal_title")}
         </h3>
         <button

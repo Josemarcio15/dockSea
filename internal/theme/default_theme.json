@@ -10,6 +10,10 @@
     "cardBg": "#111827",
     "cardBorder": "rgba(255, 255, 255, 0.08)",
     "cardShadow": "0 10px 25px -5px rgba(0, 0, 0, 0.5)",
+    "surfaceBg": "#0b0f19",
+    "surfaceBorder": "rgba(255, 255, 255, 0.08)",
+    "inputBg": "rgba(15, 23, 42, 0.6)",
+    "inputBorder": "rgba(255, 255, 255, 0.1)",
     "textPrimary": "#f8fafc",
     "textMuted": "#94a3b8"
   },

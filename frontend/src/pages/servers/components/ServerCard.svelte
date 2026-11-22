@@ -34,14 +34,14 @@
 </script>
 
 <div
-  class="relative rounded-[22px] ds-card border border-white/10 dark:border-white/5 backdrop-blur-xl shadow-[0_12px_32px_rgba(0,0,0,0.45)] hover:border-violet-500/40 hover:shadow-[0_16px_36px_rgba(99,102,241,0.15)] transition-all duration-300 flex flex-col p-5 gap-4 group text-slate-100 overflow-hidden w-full"
+  class="relative rounded-[22px] ds-card border border-[var(--ds-card-border)] backdrop-blur-xl shadow-[0_12px_32px_rgba(0,0,0,0.45)] hover:border-violet-500/40 hover:shadow-[0_16px_36px_rgba(99,102,241,0.15)] transition-all duration-300 flex flex-col p-5 gap-4 group text-slate-100 overflow-hidden w-full"
 >
   <!-- Glow highlight top -->
   <div class="absolute -top-12 -left-12 w-32 h-32 bg-violet-600/15 rounded-full blur-2xl pointer-events-none"></div>
 
   <!-- Server Main Header Pill -->
   <div
-    class="relative flex items-center justify-between p-3.5 rounded-2xl bg-white/[0.04] dark:bg-white/[0.03] border border-white/[0.08] backdrop-blur-md shadow-inner"
+    class="relative flex items-center justify-between p-3.5 rounded-2xl bg-[var(--ds-surface-bg)] border border-[var(--ds-surface-border)] backdrop-blur-md shadow-inner"
   >
     <div class="flex items-center gap-3.5 min-w-0 flex-1">
       <!-- Server Icon Container -->
@@ -98,7 +98,7 @@
 
   {#if isLoading}
     <div
-      class="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.06] space-y-2 animate-pulse"
+      class="p-4 rounded-2xl bg-[var(--ds-surface-bg)]/40 border border-[var(--ds-surface-border)] space-y-2 animate-pulse"
     >
       <div class="h-2.5 bg-white/10 rounded-full w-3/4"></div>
       <div class="h-2 bg-white/10 rounded-full w-1/2"></div>
@@ -106,7 +106,7 @@
   {:else if usage}
     <!-- Metrics Container -->
     <div
-      class="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.06] shadow-sm divide-y divide-white/[0.06] space-y-3.5"
+      class="p-4 rounded-2xl bg-[var(--ds-surface-bg)]/40 border border-[var(--ds-surface-border)] shadow-sm divide-y divide-white/[0.06] space-y-3.5"
     >
       {#each [{ label: "RAM", used: usage.memUsed, total: usage.memTotal, percent: usage.memUsagePerc, color: usage.memUsagePerc > 85 ? "bg-rose-500" : usage.memUsagePerc > 65 ? "bg-amber-500" : "bg-emerald-500", badge: "bg-purple-500/15 text-purple-300 border border-purple-500/30" }, { label: "Disco (/)", used: usage.diskUsed, total: usage.diskTotal, percent: usage.diskUsagePerc, color: usage.diskUsagePerc > 85 ? "bg-rose-500" : usage.diskUsagePerc > 70 ? "bg-amber-500" : "bg-sky-500", badge: "bg-sky-500/15 text-sky-300 border border-sky-500/30" }] as metric, i}
         <div class="space-y-2 {i > 0 ? 'pt-3.5' : ''}">

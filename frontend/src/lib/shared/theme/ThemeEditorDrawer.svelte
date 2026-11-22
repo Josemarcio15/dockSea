@@ -418,7 +418,7 @@
           {t("theme_editor.select_prompt")}
         </p>
 
-        <!-- Tema Padrão do Sistema (Protegido) -->
+        <!-- Tema Padrão do Sistema: Dark Classic -->
         <div class="bg-slate-800/60 p-3.5 rounded-xl border border-slate-700/60 space-y-2">
           <div class="flex items-center justify-between">
             <div>
@@ -445,6 +445,39 @@
               size="sm"
               class="flex-1 bg-sky-600 hover:bg-sky-500 text-white"
               onclick={() => themeStore.selectThemeForEdit("default")}
+            >
+              {t("theme_editor.btn_create_copy_edit")}
+            </Button>
+          </div>
+        </div>
+
+        <!-- Tema Padrão do Sistema: Light Classic -->
+        <div class="bg-slate-800/60 p-3.5 rounded-xl border border-slate-700/60 space-y-2">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="font-bold text-white text-xs">DockSea Light Classic</span>
+              <span class="ml-2 text-[9px] bg-slate-700 px-1.5 py-0.5 rounded text-slate-300 uppercase tracking-wider">
+                {t("theme_editor.default_badge")}
+              </span>
+            </div>
+            {#if themeStore.activeThemeName === "light"}
+              <span class="text-[10px] text-emerald-400 font-semibold">{t("theme_editor.active_badge")}</span>
+            {/if}
+          </div>
+          <div class="flex gap-2 pt-1">
+            {#if themeStore.activeThemeName !== "light"}
+              <Button
+                size="sm"
+                class="flex-1 bg-slate-700 hover:bg-slate-600 text-white"
+                onclick={() => themeStore.applyTheme("light")}
+              >
+                {t("theme_editor.btn_activate")}
+              </Button>
+            {/if}
+            <Button
+              size="sm"
+              class="flex-1 bg-sky-600 hover:bg-sky-500 text-white"
+              onclick={() => themeStore.selectThemeForEdit("light")}
             >
               {t("theme_editor.btn_create_copy_edit")}
             </Button>
@@ -896,6 +929,42 @@
                   type="color"
                   value={themeStore.editingTheme.global.cardBg}
                   oninput={(e) => themeStore.setDraftGlobalColor("cardBg", e.currentTarget.value)}
+                  class="w-7 h-7 rounded-lg cursor-pointer bg-transparent border-0"
+                />
+              </div>
+            {/if}
+
+            {#if !searchQuery || "surface modal toolbar popup superfice painel surfacebg".includes(searchQuery.toLowerCase()) || (t("theme_editor.global_surface_bg") || "Fundo de Modais e Painéis").toLowerCase().includes(searchQuery.toLowerCase())}
+              <div class="flex items-center justify-between bg-slate-800/40 p-2 rounded-xl border border-slate-700/40">
+                <span>{t("theme_editor.global_surface_bg") || "Fundo de Modais e Painéis"}</span>
+                <input
+                  type="color"
+                  value={themeStore.editingTheme.global.surfaceBg || themeStore.editingTheme.global.cardBg}
+                  oninput={(e) => themeStore.setDraftGlobalColor("surfaceBg", e.currentTarget.value)}
+                  class="w-7 h-7 rounded-lg cursor-pointer bg-transparent border-0"
+                />
+              </div>
+            {/if}
+
+            {#if !searchQuery || "input campo entrada texto inputbg".includes(searchQuery.toLowerCase()) || (t("theme_editor.global_input_bg") || "Fundo de Inputs e Caixas de Texto").toLowerCase().includes(searchQuery.toLowerCase())}
+              <div class="flex items-center justify-between bg-slate-800/40 p-2 rounded-xl border border-slate-700/40">
+                <span>{t("theme_editor.global_input_bg") || "Fundo de Inputs e Caixas de Texto"}</span>
+                <input
+                  type="color"
+                  value={themeStore.editingTheme.global.inputBg || themeStore.editingTheme.global.cardBg}
+                  oninput={(e) => themeStore.setDraftGlobalColor("inputBg", e.currentTarget.value)}
+                  class="w-7 h-7 rounded-lg cursor-pointer bg-transparent border-0"
+                />
+              </div>
+            {/if}
+
+            {#if !searchQuery || "texto principal textprimary cor fonte".includes(searchQuery.toLowerCase()) || (t("theme_editor.global_text_primary") || "Cor do Texto Principal").toLowerCase().includes(searchQuery.toLowerCase())}
+              <div class="flex items-center justify-between bg-slate-800/40 p-2 rounded-xl border border-slate-700/40">
+                <span>{t("theme_editor.global_text_primary") || "Cor do Texto Principal"}</span>
+                <input
+                  type="color"
+                  value={themeStore.editingTheme.global.textPrimary}
+                  oninput={(e) => themeStore.setDraftGlobalColor("textPrimary", e.currentTarget.value)}
                   class="w-7 h-7 rounded-lg cursor-pointer bg-transparent border-0"
                 />
               </div>

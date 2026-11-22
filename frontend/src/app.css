@@ -18,6 +18,11 @@
     --ds-sidebar-to: #312e81;
     --ds-card-bg: #111827;
     --ds-card-border: rgba(255, 255, 255, 0.08);
+    --ds-card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+    --ds-surface-bg: #0b0f19;
+    --ds-surface-border: rgba(255, 255, 255, 0.08);
+    --ds-input-bg: rgba(15, 23, 42, 0.6);
+    --ds-input-border: rgba(255, 255, 255, 0.1);
     --ds-text-primary: #f8fafc;
     --ds-text-muted: #94a3b8;
   }
@@ -42,6 +47,21 @@
 
   .ds-card {
     background-color: var(--ds-card-bg, #111827);
+    border-color: var(--ds-card-border, rgba(255, 255, 255, 0.08));
+    box-shadow: var(--ds-card-shadow, 0 10px 25px -5px rgba(0, 0, 0, 0.5));
+    color: var(--ds-text-primary, #f8fafc);
+  }
+
+  .ds-surface {
+    background-color: var(--ds-surface-bg, #0b0f19);
+    border-color: var(--ds-surface-border, rgba(255, 255, 255, 0.08));
+    color: var(--ds-text-primary, #f8fafc);
+  }
+
+  .ds-input {
+    background-color: var(--ds-input-bg, rgba(15, 23, 42, 0.6));
+    border-color: var(--ds-input-border, rgba(255, 255, 255, 0.1));
+    color: var(--ds-text-primary, #f8fafc);
   }
 }
 

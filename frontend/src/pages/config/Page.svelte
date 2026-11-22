@@ -83,7 +83,7 @@
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
     <!-- VPS Servers List (col-span-2) -->
     <div
-      class="relative lg:col-span-2 rounded-[24px] ds-card border border-white/10 dark:border-white/5 backdrop-blur-xl shadow-[0_12px_32px_rgba(0,0,0,0.45)] p-6 space-y-6 text-slate-100 overflow-hidden"
+      class="relative lg:col-span-2 rounded-[24px] ds-card border border-[var(--ds-card-border)] backdrop-blur-xl shadow-[0_12px_32px_rgba(0,0,0,0.45)] p-6 space-y-6 text-slate-100 overflow-hidden"
     >
       <!-- Glow highlight top -->
       <div class="absolute -top-12 -left-12 w-32 h-32 bg-violet-600/15 rounded-full blur-2xl pointer-events-none"></div>
@@ -133,7 +133,7 @@
     <div class="space-y-6">
       <!-- Update Card -->
       <div
-        class="relative rounded-[22px] ds-card border border-white/10 dark:border-white/5 backdrop-blur-xl shadow-[0_12px_32px_rgba(0,0,0,0.45)] p-5 space-y-4 text-slate-100 overflow-hidden"
+        class="relative rounded-[22px] ds-card border border-[var(--ds-card-border)] backdrop-blur-xl shadow-[0_12px_32px_rgba(0,0,0,0.45)] p-5 space-y-4 text-slate-100 overflow-hidden"
       >
         <div class="absolute -top-12 -left-12 w-28 h-28 bg-violet-600/15 rounded-full blur-2xl pointer-events-none"></div>
         <h3 class="relative text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
@@ -147,7 +147,7 @@
 
       <!-- Language Card -->
       <div
-        class="relative rounded-[22px] ds-card border border-white/10 dark:border-white/5 backdrop-blur-xl shadow-[0_12px_32px_rgba(0,0,0,0.45)] p-5 space-y-4 text-slate-100 overflow-hidden"
+        class="relative rounded-[22px] ds-card border border-[var(--ds-card-border)] backdrop-blur-xl shadow-[0_12px_32px_rgba(0,0,0,0.45)] p-5 space-y-4 text-slate-100 overflow-hidden"
       >
         <!-- Glow highlight top -->
         <div class="absolute -top-12 -left-12 w-28 h-28 bg-violet-600/15 rounded-full blur-2xl pointer-events-none"></div>
@@ -195,7 +195,7 @@
 
       <!-- Local Database & Maintenance Card -->
       <div
-        class="relative rounded-[22px] ds-card border border-white/10 dark:border-white/5 backdrop-blur-xl shadow-[0_12px_32px_rgba(0,0,0,0.45)] p-5 space-y-4 text-slate-100 overflow-hidden"
+        class="relative rounded-[22px] ds-card border border-[var(--ds-card-border)] backdrop-blur-xl shadow-[0_12px_32px_rgba(0,0,0,0.45)] p-5 space-y-4 text-slate-100 overflow-hidden"
       >
         <!-- Glow highlight top -->
         <div class="absolute -top-12 -left-12 w-28 h-28 bg-violet-600/15 rounded-full blur-2xl pointer-events-none"></div>
@@ -289,7 +289,7 @@
 
       <!-- Themes Backup Card -->
       <div
-        class="relative rounded-[22px] ds-card border border-white/10 dark:border-white/5 backdrop-blur-xl shadow-[0_12px_32px_rgba(0,0,0,0.45)] p-5 space-y-4 text-slate-100 overflow-hidden"
+        class="relative rounded-[22px] ds-card border border-[var(--ds-card-border)] backdrop-blur-xl shadow-[0_12px_32px_rgba(0,0,0,0.45)] p-5 space-y-4 text-slate-100 overflow-hidden"
       >
         <!-- Glow highlight top -->
         <div class="absolute -top-12 -left-12 w-28 h-28 bg-indigo-600/15 rounded-full blur-2xl pointer-events-none"></div>
@@ -356,7 +356,7 @@
 
       <!-- Languages & Translations Backup Card -->
       <div
-        class="relative rounded-[22px] ds-card border border-white/10 dark:border-white/5 backdrop-blur-xl shadow-[0_12px_32px_rgba(0,0,0,0.45)] p-5 space-y-4 text-slate-100 overflow-hidden"
+        class="relative rounded-[22px] ds-card border border-[var(--ds-card-border)] backdrop-blur-xl shadow-[0_12px_32px_rgba(0,0,0,0.45)] p-5 space-y-4 text-slate-100 overflow-hidden"
       >
         <!-- Glow highlight top -->
         <div class="absolute -top-12 -left-12 w-28 h-28 bg-emerald-600/15 rounded-full blur-2xl pointer-events-none"></div>
