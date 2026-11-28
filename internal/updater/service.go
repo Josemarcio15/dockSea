@@ -22,7 +22,6 @@ import (
 	"runtime"
 	"strings"
 	"sync"
-	"syscall"
 	"time"
 )
 
@@ -227,7 +226,7 @@ func (s *UpdaterService) Restart() error {
 	// Após o dpkg substituir o arquivo, /proc/self/exe aponta para "(deleted)".
 	exe = strings.TrimSuffix(exe, " (deleted)")
 	cmd := exec.Command(exe, os.Args[1:]...)
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
+	cmd.SysProcAttr = detachedSysProcAttr()
 	if err := cmd.Start(); err != nil {
 		return fmt.Errorf("não foi possível reiniciar: %w", err)
 	}
