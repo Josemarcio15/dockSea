@@ -6,9 +6,11 @@
   import VolumesInputList from "./VolumesInputList.svelte";
   import CommandsInputList from "./CommandsInputList.svelte";
   import ProfileSaveBar from "./ProfileSaveBar.svelte";
+  import ImageCombobox from "./ImageCombobox.svelte";
 
   let {
-    image = "",
+    image = $bindable(""),
+    imageOptions = [],
     containerName = $bindable(""),
     projectName = $bindable(""),
     ports = $bindable([]),
@@ -30,6 +32,7 @@
     onTriggerSave = () => {},
   }: {
     image: string;
+    imageOptions?: string[];
     containerName: string;
     projectName: string;
     ports: PortMapping[];
@@ -59,13 +62,7 @@
     class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider"
     >Imagem</label
   >
-  <input
-    id="config-image"
-    type="text"
-    class="w-full px-3.5 py-2 text-xs border border-slate-200 dark:border-slate-800 rounded-xl bg-black/20 border-white/10 text-slate-400 cursor-not-allowed font-mono"
-    value={image}
-    readonly
-  />
+  <ImageCombobox bind:value={image} options={imageOptions} {onModified} />
 </div>
 
 <!-- Container Name -->

@@ -2,6 +2,17 @@ import type { VpsServer } from "../../../bindings/go-walis/internal/core/db/mode
 import type { ImageHistoryItem } from "../../../bindings/go-walis/internal/core/db/models.js";
 import { imageWailsApi } from "$lib/domains/images";
 import * as configWailsApi from "../../../bindings/go-walis/internal/config/configservice.js";
+import * as imageServiceApi from "../../../bindings/go-walis/internal/images/imageservice.js";
+
+export type RemoteImageStatus = "found" | "not_found" | "unknown";
+
+export async function checkRemoteImage(imageName: string): Promise<RemoteImageStatus> {
+  try {
+    return ((await (imageServiceApi as any).CheckRemoteImage(imageName)) || "unknown") as RemoteImageStatus;
+  } catch {
+    return "unknown";
+  }
+}
 
 export const api = imageWailsApi;
 export type { VpsServer, ImageHistoryItem };

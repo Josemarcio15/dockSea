@@ -1,3 +1,4 @@
+import { parse as parseToml, stringify as stringifyToml } from "smol-toml";
 import type { PortMapping, EnvVar, VolumeMapping, ConfigFormState } from "./types";
 import { emptyConfigTemplate, getDefaultContainerPath } from "./types";
 
@@ -53,6 +54,7 @@ export function parseProfileToState(cfg: any): Partial<ConfigFormState> {
   }
 
   return {
+    image: cfg.image || "",
     containerName: cfg.containerName || "",
     projectName: cfg.projectName || "",
     network: cfg.network || "",
@@ -66,10 +68,132 @@ export function parseProfileToState(cfg: any): Partial<ConfigFormState> {
   };
 }
 
-export function parseJsonToState(jsonStr: string): { state: Partial<ConfigFormState>; valid: boolean } {
+/**
+ * Bloco comentado (ignorado no parse) que serve de referência para quem edita
+ * à mão ou para uma IA preencher a config corretamente. Dois exemplos por campo.
+ */
+export const TOML_GUIDE = `
+# ============================================================
+# GUIA DE PREENCHIMENTO (apenas referência, tudo comentado)
+# Linhas com # são ignoradas. Mantenha as chaves acima e
+# preencha os valores seguindo os exemplos abaixo.
+# ============================================================
+#
+# --- Campos com um único valor (1 exemplo) ---
+#
+# name          = nome do perfil, único
+#   ex.: name = "nginx-producao"
+#
+# image         = imagem Docker no formato nome:tag (sem tag = latest)
+#   ex.: image = "nginx:1.27"
+#   (imagem pessoal compilada no Builder: image = "meu-app:latest")
+#
+# containerName = nome do container criado
+#   ex.: containerName = "site-principal"
+#
+# projectName   = agrupa containers do mesmo projeto (pode ficar vazio)
+#   ex.: projectName = "meu-site"
+#
+# network       = rede Docker (criada automaticamente se não existir)
+#   ex.: network = "app-network"
+#
+# restartPolicy = um de: "no", "always", "unless-stopped", "on-failure"
+#   ex.: restartPolicy = "unless-stopped"
+#
+# description   = observação livre
+#   ex.: description = "Servidor web de produção"
+#
+# --- Campos com vários itens (3 exemplos) ---
+#
+# commands      = lista de comandos, executados em sequência (substitui o CMD da imagem)
+#   ex.: commands = [
+#          "apk add --no-cache curl",
+#          "mkdir -p /app/logs",
+#          "nginx -g 'daemon off;'",
+#        ]
+#
+# [envs]        = variáveis de ambiente, uma por linha: NOME = "valor"
+#   ex.: APP_ENV = "production"
+#        POSTGRES_PASSWORD = "troque-esta-senha"
+#        TZ = "America/Cuiaba"
+#
+# [[ports]]     = uma seção por porta. port = porta no host, port-intern = porta no container
+#   ex.: [[ports]]
+#        port = "8080"
+#        port-intern = "80"
+#
+#        [[ports]]
+#        port = "443"
+#        port-intern = "443"
+#
+#        [[ports]]
+#        port = "5432"
+#        port-intern = "5432"
+#
+# [[volumes]]   = uma seção por volume. host = pasta ou nome de volume, container = caminho no container
+#   ex.: [[volumes]]
+#        host = "./data"
+#        container = "/usr/share/nginx/html"
+#
+#        [[volumes]]
+#        host = "pgdata"
+#        container = "/var/lib/postgresql/data"
+#
+#        [[volumes]]
+#        host = "/var/log/app"
+#        container = "/app/logs"
+#
+# Dicas:
+#  - Todos os valores são texto entre aspas, inclusive as portas.
+#  - Para não usar portas, volumes ou envs, remova a seção correspondente.
+#  - Não use o mesmo nome de variável duas vezes em [envs].
+#  - Ao preencher os dados, favor apagar os comentários.
+`;
+
+export function configToToml(cfg: {
+  name: string;
+  image: string;
+  containerName: string;
+  projectName: string;
+  network: string;
+  restartPolicy: string;
+  commands: string[];
+  description: string;
+  ports: { port: string; "port-intern": string }[];
+  envs: EnvVar[];
+  volumes: VolumeMapping[];
+}): string {
+  const envs: Record<string, string> = {};
+  for (const e of cfg.envs) {
+    if (e.name.trim()) envs[e.name.trim()] = e.value;
+  }
+  return (
+    stringifyToml({
+    name: cfg.name,
+    image: cfg.image,
+    containerName: cfg.containerName,
+    projectName: cfg.projectName,
+    network: cfg.network,
+    restartPolicy: cfg.restartPolicy,
+    commands: cfg.commands,
+    description: cfg.description,
+    envs,
+    ports: cfg.ports,
+    volumes: cfg.volumes,
+    }) + TOML_GUIDE
+  );
+}
+
+export function parseConfigToState(text: string): { state: Partial<ConfigFormState>; valid: boolean } {
   try {
-    const parsed = JSON.parse(jsonStr);
-    const cfg = { ...emptyConfigTemplate, ...(parsed.config || parsed) };
+    const parsed: any = parseToml(text);
+    const cfg: any = { ...emptyConfigTemplate, ...(parsed.config || parsed) };
+    const rawEnvs = cfg.envs;
+    const envList: any[] = Array.isArray(rawEnvs)
+      ? rawEnvs
+      : rawEnvs && typeof rawEnvs === "object"
+        ? Object.entries(rawEnvs).map(([name, value]) => ({ name, value }))
+        : [];
     return {
       valid: true,
       state: {
@@ -81,12 +205,12 @@ export function parseJsonToState(jsonStr: string): { state: Partial<ConfigFormSt
         description: cfg.description || "",
         profileName: cfg.name || "",
         ports: (Array.isArray(cfg.ports) ? cfg.ports : []).map((p: any) => ({
-          external: p.port ?? p.external ?? "",
-          internal: p["port-intern"] ?? p.internal ?? "",
+          external: String(p.port ?? p.external ?? ""),
+          internal: String(p["port-intern"] ?? p.internal ?? ""),
         })),
-        envs: (Array.isArray(cfg.envs) ? cfg.envs : []).map((e: any) => ({
-          name: e.name ?? "",
-          value: e.value ?? "",
+        envs: envList.map((e: any) => ({
+          name: String(e.name ?? ""),
+          value: String(e.value ?? ""),
         })),
         volumes: (Array.isArray(cfg.volumes) ? cfg.volumes : []).map((v: any) => ({
           host: v.host ?? "",

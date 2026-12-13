@@ -1,6 +1,7 @@
 <script lang="ts">
   import { t } from "$shared/stores/locale.svelte";
   import { Button } from "$shared/components/buttons";
+  import { untrack } from "svelte";
   import * as VolumeService from "$bindings/volumes/volumeservice.js";
   import * as NetworkService from "$bindings/networks/networkservice.js";
   import type { VpsServer } from "$bindings/core/db/models.js";
@@ -15,6 +16,9 @@
   let {
     show = $bindable(false),
     image = "",
+    imageOptions = [],
+    initialProfile = null,
+    hideProfileList = false,
     savedConfigs = [],
     serverId = "",
     activeVps,
@@ -24,6 +28,9 @@
   }: {
     show: boolean;
     image: string;
+    imageOptions?: string[];
+    initialProfile?: any;
+    hideProfileList?: boolean;
     savedConfigs: any[];
     serverId: string;
     activeVps?: VpsServer;
@@ -38,7 +45,6 @@
 
   const form = createConfigModalState(
     () => savedConfigs,
-    () => image,
     (p) => onsaveprofile(p),
   );
 
@@ -59,11 +65,20 @@
   });
 
   $effect(() => {
-    if (show) form.initForImage(image);
-    if (!show) form.resetState();
+    if (show) {
+      const initial = initialProfile;
+      const img = image;
+      untrack(() => {
+        form.initForImage(img);
+        if (initial) form.loadProfile(initial);
+      });
+    } else {
+      untrack(() => form.resetState());
+    }
   });
 
   function validateAndSubmit() {
+    if (!form.image.trim()) return;
     if (form.volumes.length === 0) {
       showConfirmNoVolume = true;
     } else {
@@ -77,12 +92,12 @@
 
     const volList = form.volumes
       .filter((v) => v.host.trim() && v.container.trim())
-      .map((v) => `${v.host}:${v.container || getDefaultContainerPath(image)}`);
+      .map((v) => `${v.host}:${v.container || getDefaultContainerPath(form.image)}`);
     const commandStr = form.commands.filter((c) => c.trim() !== "").join(" && ");
 
     onsubmit({
       containerName: form.containerName,
-      image,
+      image: form.image.trim(),
       ports: form.ports,
       envs: form.envs,
       volumes: volList,
@@ -120,16 +135,18 @@
 
       <!-- Body -->
       <div
-        class="p-6 overflow-y-auto flex-1 grid grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)] gap-6 min-h-0 pr-3"
+        class="p-6 overflow-y-auto flex-1 grid grid-cols-1 {hideProfileList ? '' : 'lg:grid-cols-[280px_minmax(0,1fr)]'} gap-6 min-h-0 pr-3"
       >
+        {#if !hideProfileList}
         <ConfigSavedProfiles
           {savedConfigs}
           onSelectProfile={form.loadProfile}
           onCreateNew={form.createNewProfile}
           onDeleteProfile={ondeleteprofile}
         />
+        {/if}
 
-        <div class="lg:col-start-2 flex flex-col min-w-0 gap-4">
+        <div class="{hideProfileList ? '' : 'lg:col-start-2'} flex flex-col min-w-0 gap-4">
           <div
             class="flex rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/40 p-1"
           >
@@ -148,7 +165,7 @@
               onclick={() => {
                 form.editorTab = "json";
                 form.syncJsonEditor();
-              }}>JSON</button
+              }}>Config</button
             >
           </div>
 
@@ -167,7 +184,8 @@
 
           {#if form.editorTab === "fields"}
             <ConfigFieldsForm
-              {image}
+              bind:image={form.image}
+              {imageOptions}
               bind:containerName={form.containerName}
               bind:projectName={form.projectName}
               bind:ports={form.ports}
@@ -204,7 +222,7 @@
         </Button>
         <Button
           themeKey="config_modal.create_container_btn"
-          disabled={form.hasEmptyVolume}
+          disabled={form.hasEmptyVolume || !form.image.trim()}
           onclick={validateAndSubmit}
         >
           {t("config_modal.create_container_btn")}

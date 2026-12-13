@@ -32,7 +32,8 @@
     "configs": "Settings",
     "extras": "Extras",
     "profiles": "Profiles",
-    "theme_editor": "Customize Theme"
+    "theme_editor": "Customize Theme",
+    "container_profiles": "Container Profiles"
   },
   "containers": {
     "status_stop": "Stopped",
@@ -123,7 +124,7 @@
     "card_size": "SIZE",
     "card_created": "CREATED AT",
     "card_containers_using": "CONTAINERS USING THIS IMAGE",
-    "create_container_btn": "Create Container",
+    "create_container_btn": "Create New Profile",
     "btn_build_container": "Create Container",
     "btn_delete": "Delete Image",
     "tag_label_lower": "tag",
@@ -840,6 +841,23 @@
     "btn_cancel": "Cancel",
     "btn_apply": "Apply",
     "btn_save": "Save"
+  },
+  "container_profiles": {
+    "title": "Container Profiles",
+    "new_btn": "New Profile",
+    "empty": "No container profiles saved. Click \"New Profile\" to create the first one.",
+    "create_btn": "Create Container",
+    "image_label": "Image",
+    "image_ready": "Image downloaded",
+    "image_missing": "Will be pulled on create",
+    "image_not_found_badge": "Not found (personal image)",
+    "image_not_found": "Image '{image}' does not exist on this server or on Docker Hub. If it is a personal image, build it in Image Builder.",
+    "delete_title": "Remove Profile",
+    "delete_message": "Are you sure you want to remove profile '{name}'?",
+    "delete_confirm": "Remove Profile",
+    "pull_title": "Image Download: {image}",
+    "no_vps": "Select an active server to create containers.",
+    "no_image": "This profile has no image defined."
   },
   "updater": {
     "title": "DockSea Update",

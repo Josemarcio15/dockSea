@@ -2,6 +2,7 @@ export type Route =
   | "servers"
   | "containers"
   | "images"
+  | "container-profiles"
   | "volumes"
   | "networks"
   | "stacks"
@@ -14,6 +15,7 @@ export const ROUTES: readonly Route[] = [
   "servers",
   "containers",
   "images",
+  "container-profiles",
   "volumes",
   "networks",
   "stacks",

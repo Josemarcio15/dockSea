@@ -7,7 +7,7 @@
 
   import { yaml } from "@codemirror/lang-yaml";
 
-  type EditorMode = "nginx" | "json" | "yaml" | "text";
+  type EditorMode = "nginx" | "json" | "toml" | "yaml" | "text";
   let {
     value = "",
     mode = "text",
@@ -55,6 +55,21 @@
     },
   });
 
+  const tomlMode = StreamLanguage.define({
+    startState: () => ({}),
+    token(stream) {
+      if (stream.eatSpace()) return null;
+      if (stream.match(/^#.*/)) return "comment";
+      if (stream.sol() && stream.match(/^\[\[?[^\]]*\]\]?/)) return "keyword";
+      if (stream.match(/^"(?:[^"\\]|\\.)*"|^'[^']*'/)) return "string";
+      if (stream.match(/^[\w.-]+(?=\s*=)/)) return "propertyName";
+      if (stream.match(/^(?:true|false)\b/)) return "bool";
+      if (stream.match(/^-?\d+(?:\.\d+)?/)) return "number";
+      stream.next();
+      return null;
+    },
+  });
+
   onMount(() => {
     if (!container) return;
     view = new EditorView({
@@ -68,7 +83,9 @@
               ? [nginxMode]
               : mode === "json"
                 ? [jsonMode]
-                : []),
+                : mode === "toml"
+                  ? [tomlMode]
+                  : []),
           oneDark,
           EditorView.theme({
             "&": { minHeight, maxHeight },

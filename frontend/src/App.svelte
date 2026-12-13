@@ -9,6 +9,7 @@
   import Servers from "./pages/servers/Page.svelte";
   import Containers from "./pages/containers/Page.svelte";
   import Images from "./pages/images/Page.svelte";
+  import ContainerProfiles from "./pages/container-profiles/Page.svelte";
   import Volumes from "./pages/volumes/Page.svelte";
   import Networks from "./pages/networks/Page.svelte";
   import Stacks from "./pages/stacks/Page.svelte";
@@ -329,6 +330,14 @@
         onclick={() => navigate("images")}
       />
       <SidebarItem
+        icon={iconProfile}
+        iconBg="from-violet-400 to-indigo-500"
+        label={t("sidebar.container_profiles")}
+        active={navigation.currentRoute === "container-profiles"}
+        disabled={!hasProfile}
+        onclick={() => navigate("container-profiles")}
+      />
+      <SidebarItem
         icon={iconVolumes}
         iconBg="from-cyan-400 to-teal-400"
         label={t("sidebar.volumes")}
@@ -455,6 +464,8 @@
       <Containers data={appData} />
     {:else if navigation.currentRoute === "images"}
       <Images data={appData} />
+    {:else if navigation.currentRoute === "container-profiles"}
+      <ContainerProfiles data={appData} />
     {:else if navigation.currentRoute === "volumes"}
       <Volumes data={appData} />
     {:else if navigation.currentRoute === "networks"}

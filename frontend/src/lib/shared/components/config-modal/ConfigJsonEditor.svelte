@@ -1,4 +1,4 @@
-﻿<script lang="ts">
+<script lang="ts">
   import CodeEditor from "$shared/components/CodeEditor.svelte";
   import { Button } from "$shared/components/buttons";
 
@@ -30,7 +30,7 @@
     <div>
       <span
         class="text-[10px] font-bold uppercase tracking-wider text-violet-700 dark:text-violet-300"
-        >JSON do perfil</span
+        >Config do perfil (TOML)</span
       >
       <p class="text-[10px] text-slate-500">
         Selecione um perfil acima, depois edite ou cole as variáveis aqui.
@@ -54,12 +54,12 @@
   </div>
   <CodeEditor
     value={jsonEditor}
-    mode="json"
+    mode="toml"
     onchange={onJsonChange}
   />
   {#if jsonMessage}
     <p
-      class="text-[10px] font-semibold {jsonMessage.includes('inválido')
+      class="text-[10px] font-semibold {jsonMessage.includes('inválida')
         ? 'text-red-500'
         : 'text-emerald-600'}"
     >

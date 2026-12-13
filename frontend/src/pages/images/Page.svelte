@@ -1,13 +1,11 @@
 <script lang="ts">
   import { t } from "$shared/stores/locale.svelte";
   import { useRefreshKey, triggerRefresh } from "$shared/stores/refresh.svelte";
-  import { notifySuccess, notifyError } from "$shared/stores/notification.svelte";
-  import * as ContainerService from "../../../bindings/go-walis/internal/containers/containerservice.js";
-  import { listNetworks, createNetwork, isValidNetworkName } from "$lib/domains/networks";
+  import { notifySuccess } from "$shared/stores/notification.svelte";
+  import { navigation, navigate } from "$navigation/navigation.svelte";
   import DockerseaLoading from "$shared/components/DockerseaLoading.svelte";
   import StatusBanner from "$shared/components/StatusBanner.svelte";
   import TerminalModal from "$shared/components/TerminalModal.svelte";
-  import ConfigModal from "$shared/components/ConfigModal.svelte";
   import TaskProgressModal from "$shared/components/TaskProgressModal.svelte";
   import VpsSelectWarning from "$shared/components/VpsSelectWarning.svelte";
 
@@ -39,43 +37,9 @@
     void imgState.fetchSavedConfigs();
   });
 
-  async function handleCreateContainer(config: any) {
-    if (!data.activeVps) return notifyError(t("images.select_vps_error"));
-
-    const netName = (config?.network || "").trim();
-    if (netName) {
-      if (!isValidNetworkName(netName)) {
-        return notifyError(t("images.invalid_network_name_error"));
-      }
-      try {
-        const netListRes = await listNetworks(data.activeVps);
-        const existing = (netListRes?.networks || []).map((n: any) => n.name);
-        if (!existing.includes(netName)) {
-          const createRes = await createNetwork(data.activeVps, {
-            name: netName,
-            driver: "bridge",
-          });
-          if (!createRes?.success) {
-            return notifyError(createRes?.message || `Erro ao criar rede '${netName}'.`);
-          }
-        }
-      } catch (err: any) {
-        return notifyError(err?.message || `Erro ao verificar rede '${netName}'.`);
-      }
-    }
-
-    const result = await ContainerService.CreateContainer(data.activeVps, config);
-    if (!result?.success) return notifyError(result?.message || "Não foi possível criar o container.");
-    notifySuccess(result.message || "Container criado com sucesso!");
-    triggerRefresh();
-  }
-
-  async function handleSaveProfile(profile: any) {
-    await imgState.saveProfile(profile);
-  }
-
-  async function handleDeleteProfile(id: string) {
-    await imgState.deleteProfile(id);
+  function openProfileWithImage(repo: string, tag: string) {
+    navigation.pendingImage = `${repo}:${tag}`;
+    navigate("container-profiles");
   }
 
   // Deletion confirm states
@@ -214,7 +178,7 @@
                   {img}
                   checked={imgState.selectedImageIds.includes(img.id)}
                   on_toggle={() => imgState.toggleChecked(img.id)}
-                  on_build={() => imgState.openConfig(img.repo, img.tag)}
+                  on_build={() => openProfileWithImage(img.repo, img.tag)}
                 />
               {/each}
             </div>
@@ -543,17 +507,6 @@
   logs={imgState.terminalLogs}
 />
 
-<!-- Config Modal to start container -->
-<ConfigModal
-  bind:show={imgState.showConfig}
-  image={imgState.configTargetImage}
-  savedConfigs={imgState.savedConfigs}
-  serverId={data.activeVps?.id || ""}
-  activeVps={data.activeVps}
-  onsubmit={handleCreateContainer}
-  onsaveprofile={handleSaveProfile}
-  ondeleteprofile={handleDeleteProfile}
-/>
 
 <!-- Modal Confirmação Limpar Não Usadas (Prune) -->
 <ConfirmDialog

@@ -3,13 +3,13 @@ import type {
   EnvVar,
   VolumeMapping,
 } from "./types";
-import { parseProfileToState, parseJsonToState, buildSavePayload } from "./utils";
+import { parseProfileToState, parseConfigToState, configToToml, buildSavePayload } from "./utils";
 
 export function createConfigModalState(
   getSavedConfigs: () => any[],
-  getImage: () => string,
   onSaveProfileCallback: (profile: any) => void,
 ) {
+  let image = $state("");
   let containerName = $state("");
   let projectName = $state("");
   let ports = $state<PortMapping[]>([]);
@@ -32,13 +32,13 @@ export function createConfigModalState(
   function getEditorConfig() {
     return {
       name: profileName,
-      image: getImage(),
+      image,
       containerName,
       projectName,
       ports: ports.length
         ? ports.map((p) => ({ port: p.external, "port-intern": p.internal }))
         : [{ port: "", "port-intern": "" }],
-      envs: envs.length ? envs : [{ name: "", value: "" }],
+      envs,
       volumes: volumes.length ? volumes : [{ host: "", container: "" }],
       network,
       restartPolicy,
@@ -48,24 +48,25 @@ export function createConfigModalState(
   }
 
   function syncJsonEditor() {
-    jsonEditor = JSON.stringify(getEditorConfig(), null, 2);
+    jsonEditor = configToToml(getEditorConfig());
     jsonMessage = "";
   }
 
   async function copyJson() {
     await navigator.clipboard.writeText(jsonEditor);
-    jsonMessage = "JSON copiado.";
+    jsonMessage = "Config copiada.";
   }
 
   function applyJson() {
-    const { valid, state } = parseJsonToState(jsonEditor);
+    const { valid, state } = parseConfigToState(jsonEditor);
     if (!valid) {
       jsonIsValid = false;
-      jsonMessage = "JSON inválido. Verifique a estrutura antes de aplicar.";
+      jsonMessage = "Config inválida (TOML). Verifique a estrutura antes de aplicar.";
       return;
     }
     containerName = state.containerName || "";
     projectName = state.projectName || "";
+    image = state.image || "";
     network = state.network || "";
     restartPolicy = state.restartPolicy || "";
     description = state.description || "";
@@ -80,36 +81,29 @@ export function createConfigModalState(
     loadedProfileName = match?.name || "";
     isModified = true;
     jsonIsValid = true;
-    jsonMessage = "JSON aplicado ao formulário.";
+    jsonMessage = "Config aplicada ao formulário.";
   }
 
   function handleJsonChange(value: string) {
     jsonEditor = value;
     isModified = true;
-    try {
-      JSON.parse(value);
-      applyJson();
-    } catch {}
+    applyJson();
   }
 
   function loadExample() {
-    jsonEditor = JSON.stringify(
-      {
-        name: "meu-perfil",
-        image: "nginx:latest",
-        containerName: "meu-container",
-        projectName: "meu-projeto",
-        ports: [{ port: "8080", "port-intern": "80" }],
-        envs: [{ name: "APP_ENV", value: "production" }],
-        volumes: [{ host: "./data", container: "/app/data" }],
-        network: "app-network",
-        restartPolicy: "unless-stopped",
-        commands: ["nginx -g 'daemon off;'"],
-        description: "Exemplo de configuração Docker",
-      },
-      null,
-      2,
-    );
+    jsonEditor = configToToml({
+      name: "meu-perfil",
+      image: "nginx:latest",
+      containerName: "meu-container",
+      projectName: "meu-projeto",
+      ports: [{ port: "8080", "port-intern": "80" }],
+      envs: [{ name: "APP_ENV", value: "production" }],
+      volumes: [{ host: "./data", container: "/app/data" }],
+      network: "app-network",
+      restartPolicy: "unless-stopped",
+      commands: ["nginx -g 'daemon off;'"],
+      description: "Exemplo de configuração Docker",
+    });
     applyJson();
     editorTab = "json";
   }
@@ -132,11 +126,15 @@ export function createConfigModalState(
   );
 
   let saveDisabled = $derived(
-    profileName.trim() === "" || nameAlreadyExists || hasEmptyVolume,
+    profileName.trim() === "" ||
+      image.trim() === "" ||
+      nameAlreadyExists ||
+      hasEmptyVolume,
   );
 
   function loadProfile(cfg: any) {
     const s = parseProfileToState(cfg);
+    image = s.image || "";
     containerName = s.containerName || "";
     projectName = s.projectName || "";
     network = s.network || "";
@@ -177,7 +175,7 @@ export function createConfigModalState(
       profileName,
       containerName,
       projectName,
-      image: getImage(),
+      image,
       ports,
       envs,
       volumes,
@@ -220,11 +218,13 @@ export function createConfigModalState(
     jsonEditor = "";
     jsonMessage = "";
     editorTab = "fields";
+    image = "";
   }
 
   function initForImage(img: string) {
-    if (containerName === "") {
-      const shortName = img.split(":")[0].split("/").pop() || "app";
+    if (img && !image) image = img;
+    if (containerName === "" && image) {
+      const shortName = image.split(":")[0].split("/").pop() || "app";
       containerName = `${shortName}-container`;
     }
     if (commands.length === 0) {
@@ -233,6 +233,8 @@ export function createConfigModalState(
   }
 
   return {
+    get image() { return image; },
+    set image(v) { image = v; },
     get containerName() { return containerName; },
     set containerName(v) { containerName = v; },
     get projectName() { return projectName; },

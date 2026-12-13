@@ -32,7 +32,8 @@
     "configs": "Configurações",
     "extras": "Extras",
     "profiles": "Perfis",
-    "theme_editor": "Personalizar Tema"
+    "theme_editor": "Personalizar Tema",
+    "container_profiles": "Perfis de Container"
   },
   "containers": {
     "status_stop": "Parado",
@@ -123,7 +124,7 @@
     "card_size": "TAMANHO",
     "card_created": "CRIADO EM",
     "card_containers_using": "CONTAINERS USANDO ESTA IMAGEM",
-    "create_container_btn": "Criar Container",
+    "create_container_btn": "Criar Novo Perfil",
     "btn_build_container": "Criar Container",
     "btn_delete": "Deletar Imagem",
     "tag_label_lower": "tag",
@@ -843,6 +844,23 @@
     "btn_cancel": "Cancelar",
     "btn_apply": "Aplicar",
     "btn_save": "Salvar"
+  },
+  "container_profiles": {
+    "title": "Perfis de Container",
+    "new_btn": "Novo Perfil",
+    "empty": "Nenhum perfil de container salvo. Clique em \"Novo Perfil\" para criar o primeiro.",
+    "create_btn": "Criar Container",
+    "image_label": "Imagem",
+    "image_ready": "Imagem baixada",
+    "image_missing": "Será baixada ao criar",
+    "image_not_found_badge": "Não existe (imagem pessoal)",
+    "image_not_found": "A imagem '{image}' não existe neste servidor nem no Docker Hub. Se for uma imagem pessoal, compile-a no Image Builder.",
+    "delete_title": "Remover Perfil",
+    "delete_message": "Tem certeza de que deseja remover o perfil '{name}'?",
+    "delete_confirm": "Remover Perfil",
+    "pull_title": "Download de Imagem: {image}",
+    "no_vps": "Selecione um servidor ativo para criar containers.",
+    "no_image": "Este perfil não tem imagem definida."
   },
   "updater": {
     "title": "Atualização do DockSea",
