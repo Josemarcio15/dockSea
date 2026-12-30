@@ -45,6 +45,8 @@ export function createContainerProfilesStore(
   getProfileId: () => string = () => "default",
 ) {
   let configs = $state<any[]>([]);
+  let groups = $state<{ id: string; name: string; profileId: string }[]>([]);
+  let selectedGroupId = $state<string>("all"); // "all" | "ungrouped" | group.id
   let images = $state<DockerImage[]>([]);
   let loading = $state(true);
 
@@ -52,6 +54,12 @@ export function createContainerProfilesStore(
   let showModal = $state(false);
   let modalProfile = $state<any>(null);
   let modalImage = $state("");
+
+  // Modal de grupo
+  let showGroupModal = $state(false);
+  let editingGroup = $state<{ id: string; name: string } | null>(null);
+  let showGroupDeleteConfirm = $state(false);
+  let groupToDelete = $state<{ id: string; name: string } | null>(null);
 
   // Exclusão
   let showDeleteConfirm = $state(false);
@@ -94,15 +102,73 @@ export function createContainerProfilesStore(
   async function fetchAll() {
     loading = true;
     try {
-      configs = (await imagesApi.listContainerConfigs(getProfileId())) || [];
+      const [cfgList, grpList] = await Promise.all([
+        imagesApi.listContainerConfigs(getProfileId()),
+        imagesApi.listContainerGroups(getProfileId()),
+      ]);
+      configs = cfgList || [];
+      groups = grpList || [];
     } catch {
       configs = [];
+      groups = [];
+    }
+    if (
+      selectedGroupId !== "all" &&
+      selectedGroupId !== "ungrouped" &&
+      !groups.some((g) => g.id === selectedGroupId)
+    ) {
+      selectedGroupId = "all";
     }
     await fetchImages();
     for (const c of configs) {
       if (c.image && !imageExists(c.image)) void ensureRemoteStatus(c.image);
     }
     loading = false;
+  }
+
+  function openCreateGroup() {
+    editingGroup = null;
+    showGroupModal = true;
+  }
+
+  function openEditGroup(group: { id: string; name: string }) {
+    editingGroup = group;
+    showGroupModal = true;
+  }
+
+  async function saveGroup(payload: { id?: string; name: string; memberIds: string[] }) {
+    try {
+      const saved = await imagesApi.saveContainerGroup({
+        id: payload.id || "",
+        name: payload.name,
+        profileId: getProfileId(),
+      });
+      await imagesApi.setContainerGroupMembers(saved.id, payload.memberIds);
+      const [cfgList, grpList] = await Promise.all([
+        imagesApi.listContainerConfigs(getProfileId()),
+        imagesApi.listContainerGroups(getProfileId()),
+      ]);
+      configs = cfgList || [];
+      groups = grpList || [];
+      notifySuccess(t("container_profiles.group_saved_success"));
+    } catch (err: any) {
+      notifyError(err?.message || String(err));
+    }
+  }
+
+  function requestDeleteGroup(group: { id: string; name: string }) {
+    groupToDelete = group;
+    showGroupDeleteConfirm = true;
+  }
+
+  async function confirmDeleteGroup() {
+    if (!groupToDelete) return;
+    const id = groupToDelete.id;
+    await imagesApi.deleteContainerGroup(id);
+    groups = groups.filter((g) => g.id !== id);
+    configs = configs.map((c) => (c.groupId === id ? { ...c, groupId: null } : c));
+    if (selectedGroupId === id) selectedGroupId = "all";
+    notifySuccess(t("container_profiles.group_deleted_success"));
   }
 
   async function fetchImages() {
@@ -222,6 +288,9 @@ export function createContainerProfilesStore(
 
   return {
     get configs() { return configs; },
+    get groups() { return groups; },
+    get selectedGroupId() { return selectedGroupId; },
+    set selectedGroupId(v: string) { selectedGroupId = v; },
     get images() { return images; },
     get imageOptions() { return imageOptions; },
     get loading() { return loading; },
@@ -229,6 +298,12 @@ export function createContainerProfilesStore(
     set showModal(v: boolean) { showModal = v; },
     get modalProfile() { return modalProfile; },
     get modalImage() { return modalImage; },
+    get showGroupModal() { return showGroupModal; },
+    set showGroupModal(v: boolean) { showGroupModal = v; },
+    get editingGroup() { return editingGroup; },
+    get showGroupDeleteConfirm() { return showGroupDeleteConfirm; },
+    set showGroupDeleteConfirm(v: boolean) { showGroupDeleteConfirm = v; },
+    get groupToDelete() { return groupToDelete; },
     get showDeleteConfirm() { return showDeleteConfirm; },
     set showDeleteConfirm(v: boolean) { showDeleteConfirm = v; },
     get profileToDelete() { return profileToDelete; },
@@ -240,6 +315,11 @@ export function createContainerProfilesStore(
     fetchAll,
     openCreate,
     openEdit,
+    openCreateGroup,
+    openEditGroup,
+    saveGroup,
+    requestDeleteGroup,
+    confirmDeleteGroup,
     saveProfile,
     requestDelete,
     confirmDelete,

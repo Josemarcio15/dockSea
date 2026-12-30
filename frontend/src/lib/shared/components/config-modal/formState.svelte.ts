@@ -116,9 +116,34 @@ export function createConfigModalState(
     ),
   );
 
+  function suggestUniqueName(rawName: string): string {
+    const trimmed = rawName.trim();
+    if (!trimmed) return "";
+    const existing = new Set(
+      getSavedConfigs()
+        .filter((c) => c.id !== loadedProfileId)
+        .map((c) => (c.name || "").trim().toLowerCase()),
+    );
+    if (!existing.has(trimmed.toLowerCase())) return trimmed;
+    const base = trimmed.replace(/\(\d+\)$/, "").trim();
+    let n = 2;
+    while (existing.has(`${base}(${n})`.toLowerCase())) {
+      n++;
+    }
+    return `${base}(${n})`;
+  }
+
   let nameAlreadyExists = $derived(
     profileName.trim() !== "" &&
-      getSavedConfigs().some((c) => c.name === profileName && c.id !== loadedProfileId),
+      getSavedConfigs().some(
+        (c) =>
+          (c.name || "").trim().toLowerCase() === profileName.trim().toLowerCase() &&
+          c.id !== loadedProfileId,
+      ),
+  );
+
+  let suggestedProfileName = $derived(
+    nameAlreadyExists ? suggestUniqueName(profileName) : "",
   );
 
   let isNameChanged = $derived(
@@ -187,6 +212,7 @@ export function createConfigModalState(
       isNameChanged,
     });
     onSaveProfileCallback(payload);
+    loadedProfileName = profileName;
     isModified = false;
   }
 
@@ -267,6 +293,7 @@ export function createConfigModalState(
     set editorTab(v) { editorTab = v; },
     get hasEmptyVolume() { return hasEmptyVolume; },
     get nameAlreadyExists() { return nameAlreadyExists; },
+    get suggestedProfileName() { return suggestedProfileName; },
     get isNameChanged() { return isNameChanged; },
     get saveDisabled() { return saveDisabled; },
     syncJsonEditor,

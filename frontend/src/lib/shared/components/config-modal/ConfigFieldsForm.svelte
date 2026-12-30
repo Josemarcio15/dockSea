@@ -26,6 +26,7 @@
     hasEmptyVolume = false,
     saveDisabled = false,
     nameAlreadyExists = false,
+    suggestedProfileName = "",
     loadedProfileId = null,
     isNameChanged = false,
     onModified = () => {},
@@ -48,6 +49,7 @@
     hasEmptyVolume: boolean;
     saveDisabled: boolean;
     nameAlreadyExists: boolean;
+    suggestedProfileName?: string;
     loadedProfileId: string | null;
     isNameChanged: boolean;
     onModified: () => void;
@@ -71,6 +73,17 @@
     return () => document.removeEventListener("mousedown", onDocClick);
   });
 </script>
+
+<!-- Save Profile Card -->
+<ProfileSaveBar
+  bind:profileName
+  {saveDisabled}
+  {loadedProfileId}
+  {isNameChanged}
+  {nameAlreadyExists}
+  suggestedName={suggestedProfileName}
+  {onTriggerSave}
+/>
 
 <!-- Image name -->
 <div class="flex flex-col gap-2 rounded-2xl border border-indigo-400/15 bg-[#15132b]/80 p-3.5">
@@ -275,13 +288,3 @@
     oninput={onModified}
   ></textarea>
 </div>
-
-<!-- Save Profile Card -->
-<ProfileSaveBar
-  bind:profileName
-  {saveDisabled}
-  {loadedProfileId}
-  {isNameChanged}
-  {nameAlreadyExists}
-  {onTriggerSave}
-/>

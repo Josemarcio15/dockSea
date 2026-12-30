@@ -59,3 +59,19 @@ export function saveContainerConfig(config: Record<string, unknown>) {
 export function deleteContainerConfig(id: string) {
   return (configWailsApi as any).DeleteContainerConfig(id);
 }
+
+export function listContainerGroups(profileId: string) {
+  return (configWailsApi as any).ListContainerGroups(profileId);
+}
+
+export function saveContainerGroup(group: Record<string, unknown>) {
+  return (configWailsApi as any).SaveContainerGroup(group);
+}
+
+export function deleteContainerGroup(id: string) {
+  return (configWailsApi as any).DeleteContainerGroup(id);
+}
+
+export function setContainerGroupMembers(groupId: string, configIds: string[]) {
+  return (configWailsApi as any).SetContainerGroupMembers(groupId, configIds);
+}

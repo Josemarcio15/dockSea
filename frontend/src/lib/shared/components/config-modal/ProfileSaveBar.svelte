@@ -7,6 +7,7 @@
     loadedProfileId = null,
     isNameChanged = false,
     nameAlreadyExists = false,
+    suggestedName = "",
     onTriggerSave = () => {},
   }: {
     profileName: string;
@@ -14,6 +15,7 @@
     loadedProfileId: string | null;
     isNameChanged: boolean;
     nameAlreadyExists: boolean;
+    suggestedName?: string;
     onTriggerSave: () => void;
   } = $props();
 </script>
@@ -49,14 +51,23 @@
         <path stroke-linecap="round" stroke-linejoin="round" d="M17 21H7a2 2 0 01-2-2V5a2 2 0 012-2h7l5 5v11a2 2 0 01-2 2z" />
         <path stroke-linecap="round" stroke-linejoin="round" d="M17 21v-8H7v8M7 3v5h8" />
       </svg>
-      {loadedProfileId && !isNameChanged
+      {loadedProfileId
         ? t("images.config_btn_update")
         : t("config_modal.save_profile_btn")}
     </button>
   </div>
   {#if nameAlreadyExists}
-    <div class="text-[11px] text-red-400 font-semibold mt-0.5">
-      Porta ou Perfil já cadastrado com este nome.
+    <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-red-400 font-semibold mt-0.5">
+      <span>Já existe um perfil com este nome.</span>
+      {#if suggestedName}
+        <button
+          type="button"
+          class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/30 text-amber-300 cursor-pointer transition-colors"
+          onclick={() => (profileName = suggestedName)}
+        >
+          Usar "{suggestedName}"
+        </button>
+      {/if}
     </div>
   {/if}
 </div>

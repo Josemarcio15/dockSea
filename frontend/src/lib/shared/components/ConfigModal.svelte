@@ -264,12 +264,12 @@
               hasEmptyVolume={form.hasEmptyVolume}
               saveDisabled={form.saveDisabled}
               nameAlreadyExists={form.nameAlreadyExists}
+              suggestedProfileName={form.suggestedProfileName}
               loadedProfileId={form.loadedProfileId}
               isNameChanged={form.isNameChanged}
               onModified={() => (form.isModified = true)}
               onTriggerSave={() => {
                 form.triggerSave();
-                if (profileOnly) show = false;
               }}
             />
           {/if}

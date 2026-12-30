@@ -214,31 +214,33 @@
       </div>
 
       <!-- Container Name & Subtitle Badges -->
-      <div class="flex flex-col min-w-0 flex-1">
-        <h3
-          class="font-extrabold text-base text-white tracking-tight truncate drop-shadow-sm"
-          title={container.name}
-        >
-          {container.name}
-        </h3>
-
-        <div class="flex items-center gap-2 mt-1.5 flex-wrap">
-          <!-- Image Tag Badge -->
-          <span
-            class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-violet-500/15 border border-violet-400/30 text-violet-300 font-mono shadow-xs truncate max-w-[140px]"
-            title={container.image}
+      <div class="flex flex-col min-w-0 flex-1 gap-1.5">
+        <div class="flex items-center justify-between gap-2 min-w-0">
+          <h3
+            class="font-extrabold text-base text-white tracking-tight truncate drop-shadow-sm min-w-0"
+            title={container.name}
           >
-            {container.image}
-          </span>
+            {container.name}
+          </h3>
 
           <!-- Status Indicator Badge -->
           <span
-            class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold {statusBg} shadow-xs"
+            class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold {statusBg} shadow-xs shrink-0 whitespace-nowrap"
           >
             <span
               class="w-1.5 h-1.5 rounded-full {statusDotColor} {pulseClass} shrink-0"
             ></span>
             {statusLabel}
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2 min-w-0">
+          <!-- Image Tag Badge -->
+          <span
+            class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-violet-500/15 border border-violet-400/30 text-violet-300 font-mono shadow-xs truncate max-w-full"
+            title={container.image}
+          >
+            {container.image}
           </span>
         </div>
       </div>

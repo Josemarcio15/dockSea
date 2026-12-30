@@ -111,7 +111,14 @@ func migrateProfileTables(conn *sql.DB) error {
 			description TEXT,
 			created_at DATETIME NOT NULL,
 			updated_at DATETIME NOT NULL,
-			command TEXT
+			command TEXT,
+			group_id TEXT
+		);`,
+		`CREATE TABLE IF NOT EXISTS container_profile_groups (
+			id TEXT PRIMARY KEY,
+			name TEXT NOT NULL,
+			profile_id TEXT NOT NULL,
+			created_at DATETIME NOT NULL
 		);`,
 	}
 
@@ -127,6 +134,7 @@ func migrateProfileTables(conn *sql.DB) error {
 		`ALTER TABLE stacks ADD COLUMN last_deployed_config_json TEXT DEFAULT '';`,
 		`ALTER TABLE stacks ADD COLUMN last_deployed_remote_dir TEXT DEFAULT '';`,
 		`ALTER TABLE stacks ADD COLUMN last_deployed_at DATETIME;`,
+		`ALTER TABLE container_configs ADD COLUMN group_id TEXT;`,
 	}
 	for _, alterQuery := range alterColumns {
 		_, _ = conn.Exec(alterQuery)

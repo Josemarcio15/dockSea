@@ -109,6 +109,22 @@ func (s *ConfigService) DeleteContainerConfig(id string) error {
 	return s.database.DeleteContainerConfig(id)
 }
 
+func (s *ConfigService) ListContainerGroups(profileID string) ([]db.ContainerGroup, error) {
+	return s.database.ListContainerGroups(profileID)
+}
+
+func (s *ConfigService) SaveContainerGroup(group db.ContainerGroup) (db.ContainerGroup, error) {
+	return s.database.SaveContainerGroup(group)
+}
+
+func (s *ConfigService) DeleteContainerGroup(id string) error {
+	return s.database.DeleteContainerGroup(id)
+}
+
+func (s *ConfigService) SetContainerGroupMembers(groupID string, configIDs []string) error {
+	return s.database.SetContainerGroupMembers(groupID, configIDs)
+}
+
 type DatabaseInfo struct {
 	Path string `json:"path"`
 }

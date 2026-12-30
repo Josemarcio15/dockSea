@@ -33,6 +33,14 @@
     onRequestDelete: () => void;
     onViewLogs: () => void;
   } = $props();
+
+  let siteFilter = $state("");
+
+  const activeSites = $derived(activeTab === "available" ? available : enabled);
+  const filteredSites = $derived.by(() => {
+    const q = siteFilter.trim().toLowerCase();
+    return q ? activeSites.filter((name) => name.toLowerCase().includes(q)) : activeSites;
+  });
 </script>
 
 <section
@@ -100,20 +108,57 @@
     </div>
   </div>
 
-  <div class="min-h-12 flex items-center">
-    <div class="flex flex-wrap gap-2">
-      {#each activeTab === "available" ? available : enabled as filename}
+  <div class="space-y-3">
+    <div class="relative max-w-sm">
+      <svg
+        class="pointer-events-none w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <circle cx="11" cy="11" r="7" />
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35" />
+      </svg>
+      <input
+        type="text"
+        bind:value={siteFilter}
+        placeholder={`${t("common.search")}...`}
+        class="w-full pl-9 pr-8 py-2 rounded-xl text-xs border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-violet-500 transition-colors"
+      />
+      {#if siteFilter}
         <button
           type="button"
-          class="px-3 py-1.5 rounded-xl text-xs font-mono border transition-colors {site ===
-          filename
-            ? 'border-violet-500 bg-violet-600 text-white shadow-md shadow-violet-500/25 dark:bg-violet-600 dark:text-white'
-            : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-violet-400 hover:bg-violet-50 dark:hover:bg-violet-950/30'}"
-          onclick={() => onOpenSite(filename)}
+          aria-label={t("common.close")}
+          class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-slate-200 cursor-pointer bg-transparent border-none"
+          onclick={() => (siteFilter = "")}
         >
-          {filename}
+          ✕
         </button>
-      {/each}
+      {/if}
+    </div>
+
+    <div class="min-h-12 flex items-center">
+      {#if filteredSites.length > 0}
+        <div class="flex flex-wrap gap-2">
+          {#each filteredSites as filename}
+            <button
+              type="button"
+              class="px-3 py-1.5 rounded-xl text-xs font-mono border transition-colors {site ===
+              filename
+                ? 'border-violet-500 bg-violet-600 text-white shadow-md shadow-violet-500/25 dark:bg-violet-600 dark:text-white'
+                : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-violet-400 hover:bg-violet-50 dark:hover:bg-violet-950/30'}"
+              onclick={() => onOpenSite(filename)}
+            >
+              {filename}
+            </button>
+          {/each}
+        </div>
+      {:else if siteFilter.trim()}
+        <span class="text-xs text-slate-400">
+          Nenhum site encontrado para "{siteFilter.trim()}".
+        </span>
+      {/if}
     </div>
   </div>
 

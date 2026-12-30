@@ -255,7 +255,7 @@ export function buildSavePayload(
   const commandStr = state.commands.filter((c) => c.trim() !== "").join(" && ");
 
   return {
-    id: state.isNameChanged ? null : state.loadedProfileId,
+    id: state.loadedProfileId,
     name: state.profileName,
     containerName: state.containerName,
     projectName: state.projectName,
