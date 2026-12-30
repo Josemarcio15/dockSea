@@ -6,7 +6,7 @@
 name: "DockSea"
 arch: ${GOARCH}
 platform: "linux"
-version: "0.0.23-alpha"
+version: "0.0.24-alpha"
 section: "default"
 priority: "extra"
 maintainer: "Samabe <contato@samabe.dev>"
