@@ -4,13 +4,17 @@
 
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import type { Route } from "$shared/navigation/navigation.types";
   import { themeStore } from "$shared/theme/theme.svelte";
+  import { t } from "$shared/stores/locale.svelte";
 
   let {
     type = "button",
     size,
     color,
+    route,
     themeKey, // Ex: "stacks.deploy_btn"
+    labelKey, // Ex: "container_profiles.new_btn"
     disabled = false,
     loading = false,
     title = "",
@@ -23,7 +27,9 @@
     type?: "button" | "submit" | "reset";
     size?: ButtonSize;
     color?: string; // HEX direto
+    route: Route;
     themeKey?: string; // "rota.acao" ex: "stacks.deploy_btn"
+    labelKey?: string; // Chave de tradução + tema unificada
     disabled?: boolean;
     loading?: boolean;
     title?: string;
@@ -32,7 +38,7 @@
     onclick?: (e: MouseEvent) => unknown;
     children?: Snippet;
     icon?: Snippet;
-  } = $props();
+  } & ({ themeKey: string } | { labelKey: string }) = $props();
 
   const sizeClasses: Record<ButtonSize, string> = {
     xs: "px-2.5 py-1 text-[11px] rounded-lg gap-1.5",
@@ -41,20 +47,24 @@
     lg: "px-5 py-2.5 text-sm rounded-xl gap-2.5 font-bold",
   };
 
-  // Obter o tema ativo ou em edição (quando o editor estiver aberto)
-  let activeTheme = $derived(
-    themeStore.isEditorOpen ? themeStore.editingTheme : themeStore.currentTheme
+  let effectiveThemeKey = $derived(themeKey ?? labelKey);
+
+  // Buscar dados do tema por rota/chave de forma reativa direta (suporta 2+ segmentos e aliases)
+  let resolvedKey = $derived(
+    effectiveThemeKey ? themeStore.resolveThemeKey(effectiveThemeKey, route) : undefined
   );
 
-  // Buscar dados do tema por rota/chave de forma reativa direta
   let routeConfig = $derived.by(() => {
-    if (!themeKey) return undefined;
-    const parts = themeKey.split(".");
-    if (parts.length === 2) {
-      const [route, btnKey] = parts;
-      return activeTheme.routes?.[route]?.[btnKey];
-    }
-    return undefined;
+    if (!resolvedKey) return undefined;
+    return themeStore.getButtonStyle(resolvedKey.route, resolvedKey.itemKey);
+  });
+
+  $effect(() => {
+    if (!resolvedKey) return;
+    themeStore.registerButton(resolvedKey.route, resolvedKey.itemKey, {
+      ...(color ? { bg: color, hover: color } : {}),
+      ...(size ? { size } : {}),
+    });
   });
 
   // Determinar tamanho final (tema > prop > default "sm")
@@ -105,6 +115,8 @@
   disabled={disabled || loading}
   {onclick}
   style={dynamicStyle}
+  data-theme-key={effectiveThemeKey}
+  data-theme-route={resolvedKey?.route}
   class="ds-btn inline-flex items-center justify-center transition-all duration-150 select-none cursor-pointer border font-sans active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none disabled:active:scale-100 {sizeClass} {customClass}"
 >
   {#if loading}
@@ -117,5 +129,7 @@
 
   {#if children}
     {@render children()}
+  {:else if labelKey}
+    {t(labelKey)}
   {/if}
 </button>

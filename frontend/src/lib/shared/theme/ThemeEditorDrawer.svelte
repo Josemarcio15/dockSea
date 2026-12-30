@@ -8,6 +8,15 @@
     updateLocaleTranslationKey,
     getFlattenedTranslations,
     localeVersionState,
+    getRenderedKeysForRoute,
+    getLocalePrefixesForRoute,
+    getLocale,
+    setLocale,
+    getAvailableLocales,
+    createLocaleFromBase,
+    downloadCurrentLocaleJson,
+    getReferenceTranslation,
+    findMissingPlaceholders,
   } from "$shared/stores/locale.svelte";
   import { Button, EditButtonIcon, TrashButtonIcon } from "$shared/components/buttons";
 
@@ -18,6 +27,19 @@
 
   // Search State Global (busca em todas as abas: botões, textos, fundos, etc)
   let searchQuery = $state("");
+  let textFilterMode = $state<"live" | "route" | "all">("live");
+  let showNewLocaleForm = $state(false);
+  let newLocaleCode = $state("");
+  let newLocaleName = $state("");
+  let newLocaleBase = $state("en-US");
+
+  async function handleCreateLocale() {
+    if (!newLocaleCode.trim()) return;
+    await createLocaleFromBase(newLocaleCode, newLocaleName, "Community", newLocaleBase);
+    newLocaleCode = "";
+    newLocaleName = "";
+    showNewLocaleForm = false;
+  }
   let textCategory = $state("current");
   let editingTextKey = $state<string | null>(null);
   let editingTextValue = $state("");
@@ -43,6 +65,7 @@
     { id: "config", name: t("sidebar.configs") },
     { id: "config_modal", name: t("config_modal.title") || "Configurar Container" },
     { id: "profiles", name: t("sidebar.profiles") },
+    { id: "container-profiles", name: t("sidebar.container_profiles") },
     { id: "extras", name: t("extras.title") || "Extras" },
     { id: "common", name: t("theme_editor.section_common") || "Geral / Common" },
     { id: "sidebar", name: t("theme_editor.section_sidebar") || "Menu / Sidebar" },
@@ -64,6 +87,7 @@
     if (activeEditorRoute === "all") {
       // Coletar botões de todas as seções e modais
       const allRoutes = new Set([
+        ...Object.keys(themeStore.registeredButtons || {}),
         ...Object.keys(defaultTheme.routes || {}),
         ...Object.keys(themeStore.editingTheme.routes || {}),
       ]);
@@ -80,10 +104,11 @@
       }> = [];
 
       for (const route of allRoutes) {
-        const routeObj =
-          themeStore.editingTheme.routes?.[route] ||
-          defaultTheme.routes?.[route] ||
-          {};
+        const routeObj = {
+          ...(themeStore.registeredButtons?.[route] || {}),
+          ...(defaultTheme.routes?.[route] || {}),
+          ...(themeStore.editingTheme.routes?.[route] || {}),
+        };
         for (const [key, style] of Object.entries(routeObj)) {
           result.push({
             route,
@@ -101,10 +126,11 @@
       return result;
     }
 
-    const routeObj =
-      themeStore.editingTheme.routes?.[activeEditorRoute] ||
-      defaultTheme.routes?.[activeEditorRoute] ||
-      {};
+    const routeObj = {
+      ...(themeStore.registeredButtons?.[activeEditorRoute] || {}),
+      ...(defaultTheme.routes?.[activeEditorRoute] || {}),
+      ...(themeStore.editingTheme.routes?.[activeEditorRoute] || {}),
+    };
     return Object.entries(routeObj).map(([key, style]) => ({
       route: activeEditorRoute,
       key,
@@ -175,12 +201,16 @@
 
   const filteredTexts = $derived.by(() => {
     const query = searchQuery.toLowerCase().trim();
+    const liveKeys = new Set(getRenderedKeysForRoute(navigation.currentRoute));
+
     return allFlattenedTexts.filter((item) => {
-      // Filtro pela rota/seção selecionada
-      if (activeEditorRoute !== "all") {
-        const route = activeEditorRoute;
-        const prefix = route === "servers" ? "devices" : route;
-        if (!item.key.startsWith(prefix + ".") && !item.key.startsWith(route + ".")) {
+      if (textFilterMode === "live") {
+        if (liveKeys.size > 0 && !liveKeys.has(item.key)) {
+          return false;
+        }
+      } else if (textFilterMode === "route" && activeEditorRoute !== "all") {
+        const prefixes = getLocalePrefixesForRoute(activeEditorRoute);
+        if (!prefixes.some((p) => item.key.startsWith(p + "."))) {
           return false;
         }
       }
@@ -238,12 +268,12 @@
     URL.revokeObjectURL(url);
   }
 
-  function handleConfirmCopy() {
+  async function handleConfirmCopy() {
     if (!newCopyName.trim()) {
       alert(t("theme_editor.alert_enter_name"));
       return;
     }
-    const ok = themeStore.startEditNewCopy(newCopyName.trim());
+    const ok = await themeStore.startEditNewCopy(newCopyName.trim());
     if (ok) {
       newCopyName = "";
     }
@@ -414,93 +444,40 @@
     <!-- ETAPA 1: SELEÇÃO DE TEMA -->
     {#if themeStore.editorStep === "select"}
       <div class="p-5 flex-1 overflow-y-auto space-y-4 text-xs">
-        <p class="text-slate-400 text-[11px]">
-          {t("theme_editor.select_prompt")}
-        </p>
-
-        <!-- Tema Padrão do Sistema: Dark Classic -->
-        <div class="bg-slate-800/60 p-3.5 rounded-xl border border-slate-700/60 space-y-2">
-          <div class="flex items-center justify-between">
-            <div>
-              <span class="font-bold text-white text-xs">DockSea Dark Classic</span>
-              <span class="ml-2 text-[9px] bg-slate-700 px-1.5 py-0.5 rounded text-slate-300 uppercase tracking-wider">
-                {t("theme_editor.default_badge")}
-              </span>
-            </div>
-            {#if themeStore.activeThemeName === "default"}
-              <span class="text-[10px] text-emerald-400 font-semibold">{t("theme_editor.active_badge")}</span>
-            {/if}
-          </div>
-          <div class="flex gap-2 pt-1">
-            {#if themeStore.activeThemeName !== "default"}
-              <Button
-                size="sm"
-                class="flex-1 bg-slate-700 hover:bg-slate-600 text-white"
-                onclick={() => themeStore.applyTheme("default")}
-              >
-                {t("theme_editor.btn_activate")}
-              </Button>
-            {/if}
-            <Button
-              size="sm"
-              class="flex-1 bg-sky-600 hover:bg-sky-500 text-white"
-              onclick={() => themeStore.selectThemeForEdit("default")}
-            >
-              {t("theme_editor.btn_create_copy_edit")}
-            </Button>
-          </div>
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-slate-400 text-[11px]">
+            {t("theme_editor.select_prompt")}
+          </p>
+          <Button
+            size="xs"
+            class="bg-sky-600 hover:bg-sky-500 text-white shrink-0"
+            onclick={() => themeStore.selectThemeForEdit("default")}
+          >
+            + Novo tema
+          </Button>
         </div>
 
-        <!-- Tema Padrão do Sistema: Light Classic -->
-        <div class="bg-slate-800/60 p-3.5 rounded-xl border border-slate-700/60 space-y-2">
-          <div class="flex items-center justify-between">
-            <div>
-              <span class="font-bold text-white text-xs">DockSea Light Classic</span>
-              <span class="ml-2 text-[9px] bg-slate-700 px-1.5 py-0.5 rounded text-slate-300 uppercase tracking-wider">
-                {t("theme_editor.default_badge")}
-              </span>
-            </div>
-            {#if themeStore.activeThemeName === "light"}
-              <span class="text-[10px] text-emerald-400 font-semibold">{t("theme_editor.active_badge")}</span>
-            {/if}
-          </div>
-          <div class="flex gap-2 pt-1">
-            {#if themeStore.activeThemeName !== "light"}
-              <Button
-                size="sm"
-                class="flex-1 bg-slate-700 hover:bg-slate-600 text-white"
-                onclick={() => themeStore.applyTheme("light")}
-              >
-                {t("theme_editor.btn_activate")}
-              </Button>
-            {/if}
-            <Button
-              size="sm"
-              class="flex-1 bg-sky-600 hover:bg-sky-500 text-white"
-              onclick={() => themeStore.selectThemeForEdit("light")}
-            >
-              {t("theme_editor.btn_create_copy_edit")}
-            </Button>
-          </div>
-        </div>
-
-        <!-- Temas Customizados na pasta ~/Documents/DockSea/themes -->
         <div class="space-y-2">
-          <span class="text-[11px] font-semibold text-slate-400 block">{t("theme_editor.custom_themes_title")}</span>
           {#if themeStore.availableDiskThemes.length === 0}
             <div class="py-4 text-center text-slate-500 text-[11px] bg-slate-950/40 rounded-xl border border-slate-800/60">
               {t("theme_editor.no_custom_themes")}
             </div>
           {:else}
             {#each themeStore.availableDiskThemes as tName}
-              <div class="bg-slate-800/60 p-3 rounded-xl border border-slate-700/50 flex items-center justify-between">
-                <div>
-                  <span class="font-bold text-white text-xs">{tName}.json</span>
+              {@const isDefault = tName === "default" || tName === "light"}
+              <div class="bg-slate-800/60 p-3 rounded-xl border border-slate-700/50 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <span class="font-bold text-white text-xs truncate">{tName}.json</span>
+                  {#if isDefault}
+                    <span class="ml-1.5 text-[9px] bg-slate-700 px-1.5 py-0.5 rounded text-slate-300 uppercase tracking-wider">
+                      {t("theme_editor.default_badge")}
+                    </span>
+                  {/if}
                   {#if themeStore.activeThemeName === tName}
                     <span class="ml-2 text-[10px] text-emerald-400 font-semibold">{t("theme_editor.active_badge")}</span>
                   {/if}
                 </div>
-                <div class="flex items-center gap-1.5">
+                <div class="flex items-center gap-1.5 shrink-0">
                   {#if themeStore.activeThemeName !== tName}
                     <Button
                       size="xs"
@@ -510,6 +487,13 @@
                       {t("theme_editor.btn_activate")}
                     </Button>
                   {/if}
+                  <Button
+                    size="xs"
+                    class="bg-slate-700 hover:bg-slate-600 text-white"
+                    onclick={() => themeStore.selectThemeForEdit(tName)}
+                  >
+                    Clonar
+                  </Button>
                   <EditButtonIcon
                     size="xs"
                     class="bg-sky-600 hover:bg-sky-500 text-white"
@@ -546,7 +530,6 @@
             id="new-copy-theme-name"
             type="text"
             bind:value={newCopyName}
-            placeholder={t("theme_editor.new_theme_name_placeholder")}
             class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 font-mono"
           />
           <p class="text-[10px] text-slate-500">
@@ -797,6 +780,81 @@
         {:else if activeTab === "text"}
           <div class="space-y-3">
             <!-- Lista de Textos com scroll unificado -->
+            <!-- Barra de Estúdio Comunitário de Tradução -->
+            <div class="mb-3 p-2 rounded-lg bg-slate-900/70 border border-slate-800 space-y-2">
+              <div class="flex items-center gap-1.5">
+                <select
+                  value={getLocale()}
+                  onchange={(e) => setLocale((e.target as HTMLSelectElement).value)}
+                  class="flex-1 bg-slate-950 border border-slate-700 rounded px-2 py-1 text-[11px] text-slate-200"
+                >
+                  {#each getAvailableLocales() as loc}
+                    <option value={loc}>{loc}</option>
+                  {/each}
+                </select>
+                <button
+                  type="button"
+                  onclick={() => (showNewLocaleForm = !showNewLocaleForm)}
+                  class="px-2 py-1 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[11px] font-medium hover:bg-emerald-500/30"
+                >
+                  + Novo
+                </button>
+                <button
+                  type="button"
+                  onclick={downloadCurrentLocaleJson}
+                  class="px-2 py-1 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30 text-[11px] font-medium hover:bg-sky-500/30"
+                >
+                  Exportar .json
+                </button>
+              </div>
+              {#if showNewLocaleForm}
+                <div class="grid grid-cols-3 gap-1.5 pt-1">
+                  <input
+                    type="text"
+                    bind:value={newLocaleCode}
+                    placeholder="ex: fr-FR"
+                    class="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-[11px] text-slate-200"
+                  />
+                  <input
+                    type="text"
+                    bind:value={newLocaleName}
+                    placeholder="ex: Français"
+                    class="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-[11px] text-slate-200"
+                  />
+                  <button
+                    type="button"
+                    onclick={handleCreateLocale}
+                    class="px-2 py-1 rounded bg-emerald-600 text-white text-[11px] font-semibold hover:bg-emerald-500"
+                  >
+                    Criar
+                  </button>
+                </div>
+              {/if}
+            </div>
+
+            <div class="flex items-center gap-1 mb-3 p-1 rounded-lg bg-slate-900/60 border border-slate-800/80">
+              <button
+                type="button"
+                onclick={() => (textFilterMode = "live")}
+                class="flex-1 px-2 py-1 rounded text-[11px] font-medium transition-colors {textFilterMode === 'live' ? 'bg-sky-500/20 text-sky-300 border border-sky-500/30' : 'text-slate-400 hover:text-slate-200'}"
+              >
+                Na tela (Ao vivo)
+              </button>
+              <button
+                type="button"
+                onclick={() => (textFilterMode = "route")}
+                class="flex-1 px-2 py-1 rounded text-[11px] font-medium transition-colors {textFilterMode === 'route' ? 'bg-sky-500/20 text-sky-300 border border-sky-500/30' : 'text-slate-400 hover:text-slate-200'}"
+              >
+                Seção
+              </button>
+              <button
+                type="button"
+                onclick={() => (textFilterMode = "all")}
+                class="flex-1 px-2 py-1 rounded text-[11px] font-medium transition-colors {textFilterMode === 'all' ? 'bg-sky-500/20 text-sky-300 border border-sky-500/30' : 'text-slate-400 hover:text-slate-200'}"
+              >
+                Todas
+              </button>
+            </div>
             {#if filteredTexts.length > 0}
               <div class="space-y-2.5">
                 {#each filteredTexts as item (item.key)}

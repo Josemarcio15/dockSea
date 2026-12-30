@@ -1,4 +1,5 @@
 import * as LocaleWails from "$bindings/locale/localeservice";
+import { navigation } from "$shared/navigation/navigation.svelte";
 
 // Reactive translations map holding all language dictionaries loaded from ~/Documents/DockSea/locales/
 const translations = $state<Record<string, any>>({});
@@ -11,6 +12,46 @@ if (typeof localStorage !== "undefined") {
   storedLocale = localStorage.getItem("locale") || "pt-BR";
 }
 let currentLocale = $state(storedLocale || "pt-BR");
+
+// Rastreamento não-reativo de chaves t() por rota (evita state_unsafe_mutation em $derived)
+const renderedKeysByRoute = new Map<string, Set<string>>();
+let renderedKeysVersion = $state(0);
+let notifyScheduled = false;
+
+function recordRenderedTranslationKey(key: string): void {
+  if (!key || key.startsWith("theme_editor.")) return;
+  const route = navigation.currentRoute || "servers";
+  let set = renderedKeysByRoute.get(route);
+  if (!set) {
+    set = new Set<string>();
+    renderedKeysByRoute.set(route, set);
+  }
+  if (!set.has(key)) {
+    set.add(key);
+    if (!notifyScheduled) {
+      notifyScheduled = true;
+      queueMicrotask(() => {
+        notifyScheduled = false;
+        renderedKeysVersion++;
+      });
+    }
+  }
+}
+
+export function getRenderedKeysForRoute(route: string): string[] {
+  void renderedKeysVersion;
+  return Array.from(renderedKeysByRoute.get(route) ?? []);
+}
+
+export function getLocalePrefixesForRoute(route: string): string[] {
+  const aliases: Record<string, string[]> = {
+    "container-profiles": ["container_profiles", "container-profiles"],
+    container_profiles: ["container_profiles", "container-profiles"],
+    servers: ["devices", "servers"],
+    devices: ["devices", "servers"],
+  };
+  return aliases[route] || [route, route.replace(/-/g, "_")];
+}
 
 /**
  * Load all locale files from ~/Documents/DockSea/locales/ via Wails
@@ -82,6 +123,7 @@ export function t(
   key: string,
   params?: Record<string, string | number>,
 ): string {
+  recordRenderedTranslationKey(key);
   const parts = key.split(".");
   let value: any = translations[currentLocale] || translations["en-US"];
 
@@ -274,7 +316,7 @@ export function getButtonTranslationKey(route: string, btnKey: string): string {
     return routeSpecificKeys[route][btnKey];
   }
 
-  return `${route}.${btnKey}`;
+  return `${route.replace(/-/g, "_")}.${btnKey}`;
 }
 
 /**
@@ -340,6 +382,91 @@ export async function exportLocaleToFile(
     console.error("[Locale] Falha ao exportar tradução:", err);
     throw err;
   }
+}
+
+function sortObjectKeysDeep(obj: any): any {
+  if (!obj || typeof obj !== "object" || Array.isArray(obj)) return obj;
+  const sorted: Record<string, any> = {};
+  for (const key of Object.keys(obj).sort()) {
+    sorted[key] = sortObjectKeysDeep(obj[key]);
+  }
+  return sorted;
+}
+
+/**
+ * Cria um novo idioma clonando as chaves de um idioma base (ex: "en-US" ou "pt-BR")
+ * e ativa imediatamente para tradução ao vivo.
+ */
+export async function createLocaleFromBase(
+  newCode: string,
+  displayName: string,
+  author: string,
+  baseLocale = "en-US",
+): Promise<boolean> {
+  const cleanCode = newCode.trim();
+  if (!cleanCode) return false;
+
+  const baseData = translations[baseLocale] || translations["en-US"] || translations["pt-BR"] || {};
+  const cloned = JSON.parse(JSON.stringify(baseData));
+  cloned._meta = {
+    code: cleanCode,
+    name: displayName.trim() || cleanCode,
+    author: author.trim() || "Community",
+    baseLocale,
+  };
+
+  const formatted = JSON.stringify(sortObjectKeysDeep(cloned), null, 2);
+  if (typeof LocaleWails.SaveLocale === "function") {
+    await LocaleWails.SaveLocale(cleanCode, formatted);
+  }
+  translations[cleanCode] = cloned;
+  if (!availableLocales.includes(cleanCode)) {
+    availableLocales = [...availableLocales, cleanCode];
+  }
+  setLocale(cleanCode);
+  return true;
+}
+
+/**
+ * Retorna o texto de referência de um idioma base (ex: pt-BR ou en-US) para uma chave.
+ */
+export function getReferenceTranslation(key: string, baseLocale = "pt-BR"): string {
+  const parts = key.split(".");
+  let val: any = translations[baseLocale] || translations["en-US"];
+  for (const p of parts) {
+    if (val && typeof val === "object" && p in val) {
+      val = val[p];
+    } else {
+      return "";
+    }
+  }
+  return typeof val === "string" ? val : "";
+}
+
+/**
+ * Verifica se a tradução omitiu algum placeholder {variavel} presente no texto original.
+ */
+export function findMissingPlaceholders(original: string, translated: string): string[] {
+  const matches = original.match(/\{[a-zA-Z0-9_]+\}/g);
+  if (!matches) return [];
+  return Array.from(new Set(matches)).filter((ph) => !translated.includes(ph));
+}
+
+/**
+ * Exporta o idioma atual como .json formatado e ordenado alfabeticamente para PRs no GitHub.
+ */
+export function downloadCurrentLocaleJson(): void {
+  const code = currentLocale;
+  const data = translations[code] || {};
+  const formatted = JSON.stringify(sortObjectKeysDeep(data), null, 2);
+  if (typeof document === "undefined") return;
+  const blob = new Blob([formatted], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${code}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
 }
 
 /**

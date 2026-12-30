@@ -27,6 +27,15 @@
       {profile.name}
     </h3>
 
+    <div class="flex flex-col gap-0.5">
+      <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+        {t("images.config_container_name")}
+      </span>
+      <span class="text-sm font-semibold text-slate-100 break-all">
+        {profile.containerName || "—"}
+      </span>
+    </div>
+
     <div class="flex flex-col gap-1">
       <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
         {t("container_profiles.image_label")}
@@ -53,9 +62,7 @@
   </div>
 
   <div class="flex items-center justify-end gap-2 pt-3 border-t border-white/[0.08]">
-    <Button size="sm" class="mr-auto" onclick={onLaunch}>
-      {t("container_profiles.create_btn")}
-    </Button>
+    <Button route="container-profiles" labelKey="container_profiles.create_btn" size="sm" class="mr-auto" onclick={onLaunch} />
     <EditButtonIcon size="sm" title={t("common.edit")} onclick={onEdit} />
     <TrashButtonIcon size="sm" onclick={onDelete} />
   </div>

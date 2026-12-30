@@ -1,4 +1,4 @@
-import { defaultTheme, type DockSeaTheme, type ButtonRouteStyle, type TextStyle } from "./defaultTheme";
+import { defaultTheme, type DockSeaTheme, type ButtonRouteStyle, type SurfaceRouteStyle, type TextStyle } from "./defaultTheme";
 import defaultThemeLightJson from "./theme_light.json";
 import * as ThemeWails from "$bindings/theme/themeservice.js";
 
@@ -88,6 +88,10 @@ class ThemeStore {
 
   availableDiskThemes = $state<string[]>([]);
   themesDirectoryPath = $state<string>("");
+
+  // Registro reativo em runtime de componentes montados (botões e superfícies/frames)
+  registeredButtons = $state<Record<string, Record<string, ButtonRouteStyle>>>({});
+  registeredSurfaces = $state<Record<string, Record<string, SurfaceRouteStyle>>>({});
 
   constructor() {
     this.currentTheme = this.normalizeTheme(defaultTheme);
@@ -238,7 +242,7 @@ class ThemeStore {
   }
 
   // Criar cópia com novo nome e começar a editar
-  startEditNewCopy(newThemeName: string): boolean {
+  async startEditNewCopy(newThemeName: string): Promise<boolean> {
     const clean = newThemeName.trim();
     if (!clean) return false;
     if (isPredefinedThemeName(clean)) {
@@ -249,6 +253,7 @@ class ThemeStore {
     this.editingTheme.name = clean;
     this.editorStep = "edit";
     applyThemeToDom(this.editingTheme);
+    await this.saveDraftToDisk(false);
     return true;
   }
 
@@ -422,6 +427,64 @@ class ThemeStore {
     } else {
       this.openEditor();
     }
+  }
+
+  /**
+   * Normaliza aliases entre rotas de navegação e prefixos de locale/tema.
+   */
+  normalizeRouteName(route: string): string {
+    const aliases: Record<string, string> = {
+      container_profiles: "container-profiles",
+      devices: "servers",
+    };
+    return aliases[route] || route;
+  }
+
+  /**
+   * Divide uma chave "secao.sub.chave" apenas no primeiro ponto e resolve a rota.
+   */
+  resolveThemeKey(key: string, explicitRoute?: string): { route: string; itemKey: string } {
+    const dotIdx = key.indexOf(".");
+    if (dotIdx === -1) {
+      return {
+        route: this.normalizeRouteName(explicitRoute || "common"),
+        itemKey: key,
+      };
+    }
+    const prefix = key.slice(0, dotIdx);
+    const rest = key.slice(dotIdx + 1);
+    return {
+      route: this.normalizeRouteName(explicitRoute || prefix),
+      itemKey: rest,
+    };
+  }
+
+  registerButton(route: string, key: string, style: ButtonRouteStyle) {
+    const normRoute = this.normalizeRouteName(route);
+    if (!this.registeredButtons[normRoute]) {
+      this.registeredButtons[normRoute] = {};
+    }
+    this.registeredButtons[normRoute][key] = style;
+  }
+
+  registerSurface(route: string, key: string, style: SurfaceRouteStyle) {
+    const normRoute = this.normalizeRouteName(route);
+    if (!this.registeredSurfaces[normRoute]) {
+      this.registeredSurfaces[normRoute] = {};
+    }
+    this.registeredSurfaces[normRoute][key] = style;
+  }
+
+  getButtonStyle(route: string, key: string): ButtonRouteStyle | undefined {
+    const normRoute = this.normalizeRouteName(route);
+    const active = this.isEditorOpen ? this.editingTheme : this.currentTheme;
+    return active.routes?.[normRoute]?.[key] ?? active.routes?.[route]?.[key];
+  }
+
+  getSurfaceStyle(route: string, key: string): SurfaceRouteStyle | undefined {
+    const normRoute = this.normalizeRouteName(route);
+    const active = this.isEditorOpen ? this.editingTheme : this.currentTheme;
+    return active.surfaces?.[normRoute]?.[key] ?? active.surfaces?.[route]?.[key];
   }
 }
 

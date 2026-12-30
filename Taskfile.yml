@@ -84,3 +84,9 @@ tasks:
     summary: Builds and runs the Docker image
     cmds:
       - task: common:run:docker
+
+  sync:i18n-theme:
+    summary: Sincroniza temas JSON e valida chaves i18n/componentes UI
+    cmds:
+      - node scripts/sync_theme_and_locales.mjs
+      - cd frontend && npx svelte-check --tsconfig ./tsconfig.json

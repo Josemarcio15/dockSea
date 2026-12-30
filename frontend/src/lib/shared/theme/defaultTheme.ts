@@ -8,6 +8,12 @@ export interface ButtonRouteStyle {
   size?: "xs" | "sm" | "md" | "lg";
 }
 
+export interface SurfaceRouteStyle {
+  bg?: string;
+  border?: string;
+  text?: string;
+}
+
 export interface TextStyle {
   color?: string; // Cor do texto (ex: "#f8fafc")
   bg?: string;    // Cor de fundo do texto (ex: "transparent" ou "#1e293b")
@@ -34,6 +40,7 @@ export interface DockSeaTheme {
     textMuted: string;
   };
   routes: Record<string, Record<string, ButtonRouteStyle>>;
+  surfaces?: Record<string, Record<string, SurfaceRouteStyle>>;
   texts?: Record<string, TextStyle>;
 }
 

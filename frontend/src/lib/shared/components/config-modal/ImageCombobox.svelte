@@ -90,7 +90,7 @@
       id="config-image"
       type="text"
       autocomplete="off"
-      class="w-full pl-3.5 pr-9 py-2 text-xs border border-slate-200 dark:border-slate-800 rounded-xl bg-black/30 border-white/10 text-white placeholder-slate-400 focus:border-violet-500 focus:outline-none transition-colors font-mono"
+      class="w-full pl-3.5 pr-9 py-2.5 text-xs border border-indigo-400/15 rounded-xl bg-[#0b0a18]/90 text-slate-100 placeholder-slate-500 focus:border-violet-500 focus:ring-1 focus:ring-violet-500/30 focus:outline-none transition-colors"
       {placeholder}
       bind:value
       onfocus={() => (open = true)}

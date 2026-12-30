@@ -48,7 +48,7 @@
       </h1>
     </div>
 
-    <Button size="sm" onclick={() => store.openCreate()}>
+    <Button route="container-profiles" themeKey="container_profiles.new_btn" size="sm" onclick={() => store.openCreate()}>
       {t("container_profiles.new_btn")}
     </Button>
   </div>
@@ -85,6 +85,7 @@
   imageOptions={store.imageOptions}
   initialProfile={store.modalProfile}
   hideProfileList={true}
+  profileOnly={true}
   savedConfigs={store.configs}
   serverId={data?.activeVps?.id || ""}
   activeVps={data?.activeVps}
