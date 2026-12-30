@@ -18,11 +18,13 @@
   let info = $state<UpdateInfo | null>(null);
   let result = $state<InstallResult | null>(null);
   let errorMsg = $state("");
+  let copiedKey = $state<string | null>(null);
 
   async function check() {
     phase = "checking";
     errorMsg = "";
     result = null;
+    copiedKey = null;
     try {
       info = await updaterApi.check();
       phase = "idle";
@@ -53,8 +55,30 @@
     }
   }
 
+  async function copyCommand(text: string, key: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      copiedKey = key;
+      setTimeout(() => {
+        if (copiedKey === key) copiedKey = null;
+      }, 2000);
+    } catch {
+      // Clipboard pode não estar disponível em alguns WebViews.
+    }
+  }
+
   $effect(() => {
     if (show) void check();
+  });
+
+  const isWindows = $derived(info?.platform === "windows");
+  const isLinux = $derived(info?.platform === "linux");
+  const manualCmd = $derived(result?.manualCommand || info?.manualCommand || "");
+  const fallbackFileCmd = $derived.by(() => {
+    const p = result?.fallbackPath;
+    if (!p) return "";
+    if (isLinux) return `sudo apt install "${p}"`;
+    return p;
   });
 
   function formatSize(bytes: number) {
@@ -89,7 +113,7 @@
     if (phase === "installing") {
       list.push({ label: t("updater.installing"), variant: "primary", disabled: true, onclick: () => {} });
     }
-    if (phase === "done" && result?.success) {
+    if (phase === "done" && result?.success && !result?.willRestart) {
       list.push({ label: t("updater.restart_btn"), variant: "success", onclick: restart });
     }
     return list;
@@ -107,7 +131,9 @@
       <div class="py-8 flex flex-col items-center justify-center space-y-3 text-center">
         <div class="w-8 h-8 border-4 border-violet-500/30 border-t-violet-500 rounded-full animate-spin"></div>
         <p class="text-sm text-slate-300">{t("updater.installing")}</p>
-        <p class="text-xs text-slate-500">{t("updater.installing_hint")}</p>
+        <p class="text-xs text-slate-500">
+          {isWindows ? t("updater.installing_hint_windows") : isLinux ? t("updater.installing_hint_linux") : t("updater.installing_hint")}
+        </p>
       </div>
     {:else}
       {#if info}
@@ -142,7 +168,9 @@
             </div>
           {/if}
           {#if result?.cancelled}
-            <p class="text-xs text-amber-500">{t("updater.cancelled")}</p>
+            <p class="text-xs text-amber-500">
+              {isWindows ? t("updater.cancelled_windows") : t("updater.cancelled")}
+            </p>
           {/if}
         {/if}
 
@@ -159,16 +187,44 @@
       {#if phase === "done" && result}
         {#if result.success}
           <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 text-sm">
-            {t("updater.success")}
+            {result.willRestart ? t("updater.will_restart") : t("updater.success")}
           </div>
         {:else}
           <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-sm space-y-2">
             <p class="text-amber-500 font-semibold">{t("updater.fallback_title")}</p>
             <p class="text-xs text-slate-400 whitespace-pre-wrap font-mono">{result.message}</p>
             {#if result.fallbackPath}
-              <p class="text-xs text-slate-300">{t("updater.fallback_saved")}</p>
-              <div class="p-2 rounded-lg bg-black/40 font-mono text-[11px] select-all break-all">
-                sudo apt install "{result.fallbackPath}"
+              <p class="text-xs text-slate-300">
+                {isWindows ? t("updater.fallback_saved_windows") : t("updater.fallback_saved")}
+              </p>
+              <div class="flex items-center gap-2">
+                <div class="flex-1 p-2 rounded-lg bg-black/40 font-mono text-[11px] select-all break-all">
+                  {fallbackFileCmd}
+                </div>
+                <button
+                  type="button"
+                  class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-semibold cursor-pointer shrink-0"
+                  onclick={() => copyCommand(fallbackFileCmd, "file")}
+                >
+                  {copiedKey === "file" ? t("updater.copied") : t("updater.copy_cmd")}
+                </button>
+              </div>
+            {/if}
+            {#if manualCmd}
+              <p class="text-xs text-slate-300 pt-1">
+                {isWindows ? t("updater.manual_cmd_windows") : t("updater.manual_cmd_linux")}
+              </p>
+              <div class="flex items-center gap-2">
+                <div class="flex-1 p-2 rounded-lg bg-black/40 font-mono text-[11px] select-all break-all">
+                  {manualCmd}
+                </div>
+                <button
+                  type="button"
+                  class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-semibold cursor-pointer shrink-0"
+                  onclick={() => copyCommand(manualCmd, "manual")}
+                >
+                  {copiedKey === "manual" ? t("updater.copied") : t("updater.copy_cmd")}
+                </button>
               </div>
             {/if}
           </div>
@@ -179,6 +235,25 @@
         <div class="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-500 text-sm whitespace-pre-wrap">
           {errorMsg}
         </div>
+        {#if manualCmd}
+          <div class="p-3 rounded-xl bg-slate-100 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.06] space-y-2">
+            <p class="text-xs text-slate-400">
+              {isWindows ? t("updater.manual_cmd_windows") : t("updater.manual_cmd_linux")}
+            </p>
+            <div class="flex items-center gap-2">
+              <div class="flex-1 p-2 rounded-lg bg-black/40 font-mono text-[11px] select-all break-all text-slate-200">
+                {manualCmd}
+              </div>
+              <button
+                type="button"
+                class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-semibold cursor-pointer shrink-0 text-slate-200"
+                onclick={() => copyCommand(manualCmd, "error-manual")}
+              >
+                {copiedKey === "error-manual" ? t("updater.copied") : t("updater.copy_cmd")}
+              </button>
+            </div>
+          </div>
+        {/if}
       {/if}
     {/if}
   </div>

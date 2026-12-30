@@ -13,12 +13,16 @@ export interface UpdateInfo {
   assetName: string;
   assetSize: number;
   supported: boolean;
+  platform: string;
+  manualCommand: string;
 }
 
 export interface InstallResult {
   success: boolean;
   cancelled: boolean;
   fallbackPath: string;
+  manualCommand: string;
+  willRestart: boolean;
   message: string;
 }
 

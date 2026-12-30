@@ -1,7 +1,7 @@
 {
   "name": "docksea",
   "private": true,
-  "version": "0.0.22-alpha",
+  "version": "0.0.23-alpha",
   "type": "module",
   "scripts": {
     "release": "node ./scripts/release.mjs"

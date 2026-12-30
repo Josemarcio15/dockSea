@@ -1,0 +1,11 @@
+# Validações manuais pendentes (implementação e testes unitários já concluídos e removidos)
+
+[[tasks]]
+id = "manual-verify"
+title = "Validar frontend e fluxos reais de atualização"
+status = "pending"
+details = [
+    "Rodar npm --prefix frontend run build (frontend/node_modules não estava presente no ambiente).",
+    "Testar no Windows: verificar atualização, prompt UAC, cancelamento de UAC e atualização real/reinício via irm e/ou instalador NSIS.",
+    "Testar no Linux: verificar atualização, download .deb, prompt de senha via pkexec, fallback sudo em terminal, cancelamento e reinício.",
+]

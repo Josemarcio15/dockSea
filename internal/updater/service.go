@@ -1,9 +1,9 @@
-// Package updater implements DockSea self-update on Linux.
+// Package updater implements DockSea self-update on Linux (.deb) and Windows (NSIS/irm).
 //
-// Fluxo: consulta as releases do GitHub, baixa o .deb compatível em Go
-// (net/http), confere o SHA256 (digest do asset ou arquivo .sha256 publicado)
-// e instala via `pkexec apt-get install`, deixando a senha com o polkit.
-// Se a elevação falhar, o pacote fica salvo em ~/Downloads como plano B.
+// Fluxo: consulta as releases do GitHub, seleciona o asset compatível com o SO e
+// arquitetura, valida a URL de download e o SHA256 (digest do asset ou arquivo
+// .sha256/SHA256SUMS publicado) e delega a instalação ao arquivo específico da
+// plataforma (install_linux.go / install_windows.go).
 package updater
 
 import (
@@ -15,8 +15,8 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"runtime"
@@ -26,10 +26,19 @@ import (
 )
 
 const (
-	repoOwner = "Josemarcio15"
-	repoName  = "dockSea"
-	apiURL    = "https://api.github.com/repos/" + repoOwner + "/" + repoName + "/releases"
+	repoOwner    = "Josemarcio15"
+	repoName     = "dockSea"
+	scriptBranch = "dev"
+	apiURL       = "https://api.github.com/repos/" + repoOwner + "/" + repoName + "/releases"
+	rawBaseURL   = "https://raw.githubusercontent.com/" + repoOwner + "/" + repoName + "/" + scriptBranch
 )
+
+var trustedDownloadHosts = map[string]bool{
+	"github.com":                           true,
+	"objects.githubusercontent.com":        true,
+	"release-assets.githubusercontent.com": true,
+	"codeload.github.com":                  true,
+}
 
 // UpdateInfo is returned to the frontend by CheckForUpdates.
 type UpdateInfo struct {
@@ -42,16 +51,22 @@ type UpdateInfo struct {
 	AssetName      string `json:"assetName"`
 	AssetSize      int64  `json:"assetSize"`
 	Supported      bool   `json:"supported"`
+	Platform       string `json:"platform"`
+	ManualCommand  string `json:"manualCommand"`
 }
 
 // InstallResult describes the outcome of InstallUpdate.
 type InstallResult struct {
 	Success bool `json:"success"`
-	// Cancelled is true when the user dismissed the polkit dialog.
+	// Cancelled is true when the user dismissed the polkit/UAC dialog.
 	Cancelled bool `json:"cancelled"`
-	// FallbackPath is where the .deb was saved when automatic install failed.
+	// FallbackPath is where the installer/package was saved when automatic install failed.
 	FallbackPath string `json:"fallbackPath"`
-	Message      string `json:"message"`
+	// ManualCommand is a platform-appropriate fallback command (curl / irm).
+	ManualCommand string `json:"manualCommand"`
+	// WillRestart is true when the updater launched an external helper that will close and restart the app.
+	WillRestart bool   `json:"willRestart"`
+	Message     string `json:"message"`
 }
 
 type ghAsset struct {
@@ -90,12 +105,15 @@ func NewUpdaterService(version string) *UpdaterService {
 // GetVersion returns the running application version.
 func (s *UpdaterService) GetVersion() string { return s.version }
 
-// CheckForUpdates queries GitHub for the newest release that ships a .deb for this arch.
+// CheckForUpdates queries GitHub for the newest non-draft release that ships a
+// compatible asset for the current OS and architecture.
 func (s *UpdaterService) CheckForUpdates() (*UpdateInfo, error) {
 	info := &UpdateInfo{
 		CurrentVersion: s.version,
 		ReleaseURL:     "https://github.com/" + repoOwner + "/" + repoName + "/releases",
 		Supported:      isSupported(),
+		Platform:       runtime.GOOS,
+		ManualCommand:  manualInstallCommand(runtime.GOOS),
 	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
@@ -121,21 +139,7 @@ func (s *UpdaterService) CheckForUpdates() (*UpdateInfo, error) {
 		return nil, fmt.Errorf("resposta inválida do GitHub: %w", err)
 	}
 
-	var best *ghRelease
-	var bestAsset *ghAsset
-	for i := range releases {
-		r := &releases[i]
-		if r.Draft {
-			continue
-		}
-		a := findDebAsset(r.Assets)
-		if a == nil {
-			continue
-		}
-		if best == nil || compareVersions(r.TagName, best.TagName) > 0 {
-			best, bestAsset = r, a
-		}
-	}
+	best, bestAsset := selectBestRelease(releases, runtime.GOOS, runtime.GOARCH)
 	if best == nil {
 		return info, nil
 	}
@@ -159,7 +163,7 @@ func (s *UpdaterService) CheckForUpdates() (*UpdateInfo, error) {
 // InstallUpdate downloads, verifies and installs the release found by CheckForUpdates.
 func (s *UpdaterService) InstallUpdate() (*InstallResult, error) {
 	if !isSupported() {
-		return nil, errors.New("auto-update disponível apenas no Linux (Debian/Ubuntu)")
+		return nil, unsupportedError()
 	}
 	s.mu.Lock()
 	if s.busy {
@@ -175,70 +179,63 @@ func (s *UpdaterService) InstallUpdate() (*InstallResult, error) {
 	s.mu.Unlock()
 	defer func() { s.mu.Lock(); s.busy = false; s.mu.Unlock() }()
 
-	dir, err := os.MkdirTemp("", "docksea-update-")
-	if err != nil {
-		return nil, fmt.Errorf("não foi possível criar pasta temporária: %w", err)
+	res, err := s.installPlatform(release, asset)
+	if res != nil && res.ManualCommand == "" {
+		res.ManualCommand = manualInstallCommand(runtime.GOOS)
 	}
-	defer os.RemoveAll(dir)
-	// apt roda o download como usuário _apt; precisa conseguir ler o arquivo.
-	_ = os.Chmod(dir, 0o755)
-
-	debPath := filepath.Join(dir, sanitizeName(asset.Name))
-	sum, err := s.download(asset.URL, debPath, asset.Size)
-	if err != nil {
-		return nil, err
-	}
-	_ = os.Chmod(debPath, 0o644)
-
-	expected, err := s.expectedChecksum(release, asset)
-	if err != nil {
-		return nil, err
-	}
-	if expected != "" && !strings.EqualFold(expected, sum) {
-		return nil, fmt.Errorf("checksum não confere (esperado %s, obtido %s); download descartado", expected, sum)
-	}
-
-	installErr, cancelled := runPkexecInstall(debPath)
-	if installErr == nil {
-		return &InstallResult{Success: true, Message: "Atualização instalada. Reinicie o DockSea para usar a nova versão."}, nil
-	}
-	if cancelled {
-		return &InstallResult{Cancelled: true, Message: "Autenticação cancelada."}, nil
-	}
-
-	// Plano B: guarda o pacote para instalação manual.
-	fallback, ferr := saveFallback(debPath, asset.Name)
-	if ferr != nil {
-		return nil, fmt.Errorf("falha na instalação: %v (e não foi possível salvar o pacote: %v)", installErr, ferr)
-	}
-	return &InstallResult{
-		FallbackPath: fallback,
-		Message:      fmt.Sprintf("Instalação automática falhou: %v", installErr),
-	}, nil
+	return res, err
 }
 
-// Restart launches the (new) binary and quits the current process.
-func (s *UpdaterService) Restart() error {
-	exe, err := os.Executable()
+func selectBestRelease(releases []ghRelease, goos, goarch string) (*ghRelease, *ghAsset) {
+	var best *ghRelease
+	var bestAsset *ghAsset
+	for i := range releases {
+		r := &releases[i]
+		if r.Draft {
+			continue
+		}
+		a := findAsset(r.Assets, goos, goarch)
+		if a == nil {
+			continue
+		}
+		if best == nil || compareVersions(r.TagName, best.TagName) > 0 {
+			best, bestAsset = r, a
+		}
+	}
+	return best, bestAsset
+}
+
+func manualInstallCommand(goos string) string {
+	switch goos {
+	case "linux":
+		return fmt.Sprintf("curl -fsSL %s/install.sh | bash", rawBaseURL)
+	case "windows":
+		return fmt.Sprintf("irm %s/install.ps1 | iex", rawBaseURL)
+	default:
+		return ""
+	}
+}
+
+func validateDownloadURL(rawURL string) error {
+	u, err := url.Parse(rawURL)
 	if err != nil {
-		return err
+		return fmt.Errorf("URL de download inválida: %w", err)
 	}
-	// Após o dpkg substituir o arquivo, /proc/self/exe aponta para "(deleted)".
-	exe = strings.TrimSuffix(exe, " (deleted)")
-	cmd := exec.Command(exe, os.Args[1:]...)
-	cmd.SysProcAttr = detachedSysProcAttr()
-	if err := cmd.Start(); err != nil {
-		return fmt.Errorf("não foi possível reiniciar: %w", err)
+	if u.Scheme != "https" {
+		return fmt.Errorf("URL de download não usa HTTPS: %s", u.Scheme)
 	}
-	go func() {
-		time.Sleep(300 * time.Millisecond)
-		os.Exit(0)
-	}()
+	host := strings.ToLower(u.Hostname())
+	if !trustedDownloadHosts[host] {
+		return fmt.Errorf("host de download não confiável: %s", host)
+	}
 	return nil
 }
 
-func (s *UpdaterService) download(url, dst string, size int64) (string, error) {
-	req, err := http.NewRequest(http.MethodGet, url, nil)
+func (s *UpdaterService) download(rawURL, dst string, size int64) (string, error) {
+	if err := validateDownloadURL(rawURL); err != nil {
+		return "", err
+	}
+	req, err := http.NewRequest(http.MethodGet, rawURL, nil)
 	if err != nil {
 		return "", err
 	}
@@ -272,6 +269,19 @@ func (s *UpdaterService) download(url, dst string, size int64) (string, error) {
 	return hex.EncodeToString(h.Sum(nil)), nil
 }
 
+func fileSHA256(path string) (string, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return "", err
+	}
+	defer f.Close()
+	h := sha256.New()
+	if _, err := io.Copy(h, f); err != nil {
+		return "", err
+	}
+	return hex.EncodeToString(h.Sum(nil)), nil
+}
+
 // expectedChecksum prefers GitHub's asset digest, falling back to a published .sha256 file.
 func (s *UpdaterService) expectedChecksum(r *ghRelease, a *ghAsset) (string, error) {
 	if d, ok := strings.CutPrefix(a.Digest, "sha256:"); ok && d != "" {
@@ -280,6 +290,9 @@ func (s *UpdaterService) expectedChecksum(r *ghRelease, a *ghAsset) (string, err
 	for _, other := range r.Assets {
 		if other.Name != a.Name+".sha256" && !strings.EqualFold(other.Name, "SHA256SUMS") {
 			continue
+		}
+		if err := validateDownloadURL(other.URL); err != nil {
+			return "", err
 		}
 		req, err := http.NewRequest(http.MethodGet, other.URL, nil)
 		if err != nil {
@@ -308,46 +321,6 @@ func (s *UpdaterService) expectedChecksum(r *ghRelease, a *ghAsset) (string, err
 	return "", nil
 }
 
-// runPkexecInstall returns (err, cancelled).
-func runPkexecInstall(debPath string) (error, bool) {
-	pkexec, err := exec.LookPath("pkexec")
-	if err != nil {
-		return errors.New("pkexec não encontrado (instale o policykit-1)"), false
-	}
-	var args []string
-	if apt, err := exec.LookPath("apt-get"); err == nil {
-		args = []string{apt, "install", "-y", "--allow-downgrades", debPath}
-	} else if dpkg, err := exec.LookPath("dpkg"); err == nil {
-		args = []string{dpkg, "-i", debPath}
-	} else {
-		return errors.New("apt-get/dpkg não encontrados; sistema não baseado em Debian"), false
-	}
-
-	cmd := exec.Command(pkexec, args...)
-	cmd.Env = append(os.Environ(), "DEBIAN_FRONTEND=noninteractive")
-	out, err := cmd.CombinedOutput()
-	if err == nil {
-		return nil, false
-	}
-	var exitErr *exec.ExitError
-	if errors.As(err, &exitErr) {
-		switch exitErr.ExitCode() {
-		case 126:
-			return errors.New("autenticação cancelada"), true
-		case 127:
-			return errors.New("não foi possível autenticar (nenhum agente polkit disponível?)"), false
-		}
-	}
-	msg := strings.TrimSpace(string(out))
-	if lines := strings.Split(msg, "\n"); len(lines) > 6 {
-		msg = strings.Join(lines[len(lines)-6:], "\n")
-	}
-	if msg == "" {
-		msg = err.Error()
-	}
-	return errors.New(msg), false
-}
-
 func saveFallback(src, name string) (string, error) {
 	home, err := os.UserHomeDir()
 	if err != nil {
@@ -374,29 +347,43 @@ func saveFallback(src, name string) (string, error) {
 	return dst, nil
 }
 
-func isSupported() bool {
-	if runtime.GOOS != "linux" {
-		return false
-	}
-	_, err := exec.LookPath("dpkg")
-	return err == nil
-}
-
 var archAliases = map[string][]string{
-	"amd64": {"amd64", "x86_64"},
+	"amd64": {"amd64", "x86_64", "x64"},
 	"arm64": {"arm64", "aarch64"},
 }
 
+func findAsset(assets []ghAsset, goos, goarch string) *ghAsset {
+	switch goos {
+	case "linux":
+		return findAssetByExt(assets, goarch, ".deb", false)
+	case "windows":
+		// Prefere o instalador NSIS (*-installer.exe) antes de um .exe portátil.
+		if a := findAssetByExt(assets, goarch, "-installer.exe", true); a != nil {
+			return a
+		}
+		return findAssetByExt(assets, goarch, ".exe", true)
+	default:
+		return nil
+	}
+}
+
 func findDebAsset(assets []ghAsset) *ghAsset {
-	aliases := archAliases[runtime.GOARCH]
+	return findAsset(assets, "linux", runtime.GOARCH)
+}
+
+func findAssetByExt(assets []ghAsset, goarch, suffix string, ignoreSig bool) *ghAsset {
+	aliases := archAliases[goarch]
 	if aliases == nil {
-		aliases = []string{runtime.GOARCH}
+		aliases = []string{goarch}
 	}
 	var generic *ghAsset
 	for i := range assets {
 		a := &assets[i]
 		name := strings.ToLower(a.Name)
-		if !strings.HasSuffix(name, ".deb") {
+		if ignoreSig && strings.HasSuffix(name, ".sig") {
+			continue
+		}
+		if !strings.HasSuffix(name, suffix) {
 			continue
 		}
 		for _, al := range aliases {
@@ -404,17 +391,17 @@ func findDebAsset(assets []ghAsset) *ghAsset {
 				return a
 			}
 		}
-		// .deb sem arquitetura no nome: aceita só se não mencionar outra arch.
-		if generic == nil && !mentionsOtherArch(name) {
+		// Asset sem arquitetura no nome: aceita só se não mencionar outra arch.
+		if generic == nil && !mentionsOtherArch(name, goarch) {
 			generic = a
 		}
 	}
 	return generic
 }
 
-func mentionsOtherArch(name string) bool {
+func mentionsOtherArch(name, currentArch string) bool {
 	for arch, als := range archAliases {
-		if arch == runtime.GOARCH {
+		if arch == currentArch {
 			continue
 		}
 		for _, al := range als {
@@ -431,6 +418,9 @@ var unsafeChars = regexp.MustCompile(`[^A-Za-z0-9._-]`)
 func sanitizeName(name string) string {
 	n := unsafeChars.ReplaceAllString(filepath.Base(name), "_")
 	if n == "" || n == "." || n == ".." {
+		if runtime.GOOS == "windows" {
+			return "docksea-update.exe"
+		}
 		return "docksea-update.deb"
 	}
 	return n
