@@ -166,8 +166,8 @@ func runPkexecInstall(debPath string) (error, bool, bool) {
 		}
 	}
 	msg := strings.TrimSpace(string(out))
-	if lines := strings.Split(msg, "\n"); len(lines) > 6 {
-		msg = strings.Join(lines[len(lines)-6:], "\n")
+	if lines := strings.Split(msg, "\n"); len(lines) > 20 {
+		msg = strings.Join(lines[len(lines)-20:], "\n")
 	}
 	if msg == "" {
 		msg = err.Error()
