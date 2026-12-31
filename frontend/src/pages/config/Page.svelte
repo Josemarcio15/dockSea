@@ -4,59 +4,22 @@
   import StatusBanner from "$shared/components/StatusBanner.svelte";
   import { createConfigStore } from "./store.svelte";
 
-  import VpsCard from "./VpsCard.svelte";
-  import VpsModal from "./VpsModal.svelte";
-  import DiagnosticModal from "./DiagnosticModal.svelte";
   import UpdateModal from "./UpdateModal.svelte";
   import ConfirmDialog from "$shared/components/ConfirmDialog.svelte";
   import { Button } from "$shared/components/buttons";
-  import type { VpsFormData, VpsServer } from "./types";
 
   let { data } = $props();
 
   let showUpdateModal = $state(false);
 
   const store = createConfigStore(() => data);
-  const formData = $derived(store.form);
-  const showVpsModal = $derived(store.showVpsModal);
-  const showDiagnosticModal = $derived(store.showDiagnosticModal);
-  const showDeleteConfirm = $derived(store.showDeleteConfirm);
   const activeLocale = $derived(store.activeLocale);
 
-  // Load SQLite servers upon opening the screen
+  // Load SQLite settings upon opening the screen
   $effect(() => {
     useRefreshKey();
     void store.load();
   });
-
-  const diagnosticTitle = $derived(store.diagnosticTitle);
-  const diagnosticLoading = $derived(store.diagnosticLoading);
-  const diagnosticResult = $derived(store.diagnosticResult);
-  const serverToDelete = $derived(store.serverToDelete);
-  const openCreateModal = () => store.openCreate();
-
-  const openEditModal = (server: VpsServer) => store.openEdit(server);
-
-  async function runDiagnostic(vpsData?: VpsFormData) {
-    await store.test(vpsData);
-  }
-
-  async function handleSaveVps(savedForm: VpsFormData) {
-    if (!savedForm.name.trim()) return;
-
-    await store.save(savedForm);
-  }
-
-  // Delete VPS confirmation
-  const handleDeleteVps = (server: VpsServer) => store.requestDelete(server);
-
-  async function confirmDeleteVps() {
-    await store.confirmDelete();
-  }
-
-  async function handleSelectVps(server: VpsServer) {
-    await store.select(server);
-  }
 
   function doChangeLocale(locale: string) {
     store.changeLocale(locale);
@@ -80,57 +43,7 @@
   <!-- Status Alerts -->
   <StatusBanner />
 
-  <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-    <!-- VPS Servers List (col-span-2) -->
-    <div
-      class="relative lg:col-span-2 rounded-[24px] ds-card border border-[var(--ds-card-border)] backdrop-blur-xl shadow-[0_12px_32px_rgba(0,0,0,0.45)] p-6 space-y-6 text-slate-100 overflow-hidden"
-    >
-      <!-- Glow highlight top -->
-      <div class="absolute -top-12 -left-12 w-32 h-32 bg-violet-600/15 rounded-full blur-2xl pointer-events-none"></div>
-
-      <div
-        class="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-      >
-        <div>
-          <h2
-            class="text-lg font-extrabold text-white flex items-center gap-2 tracking-tight"
-          >
-            {t("config.servers_title")}
-          </h2>
-          <p class="text-xs text-slate-400 mt-1">
-            {t("config.servers_desc")}
-          </p>
-        </div>
-
-        <Button themeKey="config.add_server_btn" onclick={openCreateModal}>
-          <span class="text-sm font-normal">+</span>
-          {t("config.add_server_btn")}
-        </Button>
-      </div>
-
-      <!-- Servers List (Rows) -->
-      <div class="relative flex flex-col gap-3">
-        {#each data.servers as server (server.id)}
-          <VpsCard
-            {server}
-            isActive={data.activeVps?.id === server.id}
-            onSelect={handleSelectVps}
-            onTest={runDiagnostic}
-            onEdit={openEditModal}
-            onDelete={handleDeleteVps}
-          />
-        {:else}
-          <div
-            class="text-center py-12 border border-dashed border-white/10 rounded-3xl bg-white/[0.02] italic text-slate-400"
-          >
-            {t("config.empty_servers")}
-          </div>
-        {/each}
-      </div>
-    </div>
-
-    <!-- General Settings (col-span-1) -->
-    <div class="space-y-6">
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
       <!-- Update Card -->
       <div
         class="relative rounded-[22px] ds-card border border-[var(--ds-card-border)] backdrop-blur-xl shadow-[0_12px_32px_rgba(0,0,0,0.45)] p-5 space-y-4 text-slate-100 overflow-hidden"
@@ -420,36 +333,8 @@
           </Button>
         </div>
       </div>
-    </div>
   </div>
 </div>
-
-<!-- Modal: Criar / Editar VPS -->
-<VpsModal
-  bind:show={store.showVpsModal}
-  bind:form={store.form}
-  onSave={handleSaveVps}
-  onTest={runDiagnostic}
-  onAutoDetect={store.autoDetect}
-/>
-
-<!-- Modal: Diagnóstico de Conexão VPS -->
-<DiagnosticModal
-  bind:show={store.showDiagnosticModal}
-  title={diagnosticTitle}
-  loading={diagnosticLoading}
-  result={diagnosticResult}
-/>
-
-<!-- Confirmação de Exclusão de VPS Modal -->
-<ConfirmDialog
-  bind:show={store.showDeleteConfirm}
-  title="Remover VPS"
-  message={`Tem certeza de que deseja remover o servidor '${serverToDelete?.name || ""}'?\nEssa ação não poderá ser desfeita.`}
-  confirmText="Remover Servidor"
-  type="danger"
-  onConfirm={confirmDeleteVps}
-/>
 
 <!-- Confirmação de Reset do Banco Modal -->
 <ConfirmDialog
